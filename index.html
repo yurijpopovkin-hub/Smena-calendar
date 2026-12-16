@@ -2,282 +2,323 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Календарь смен</title>
 <style>
-body{font-family:sans-serif;background:#0f1420;color:#e8ecf4;margin:0;padding:12px}
-body.light{background:#f2f4f8;color:#1c2430}
-h1{font-size:20px;margin:8px 0}
-.btn{background:#1c2536;border:1px solid #33415c;border-radius:10px;color:#e8ecf4;padding:8px 10px;font-size:16px;cursor:pointer}
-body.light .btn{background:#fff;border-color:#c6cfe0;color:#1c2430}
-.round{width:40px;height:40px;border-radius:50%;padding:0}
-.top{display:flex;gap:8px;justify-content:flex-end}
-.nav{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-th{color:#8fa3c8;font-weight:normal;padding:6px 0}
-td{text-align:center;padding:3px 2px}
-.day{border-radius:10px;padding:8px 0;min-height:46px;box-sizing:border-box}
-.day .n{font-size:15px}
-.day .tag{font-size:10px;margin-top:2px}
-.shift{background:#1f3a5f;border:1px solid #3f6db5}
-body.light .shift{background:#dce9ff;border-color:#7ea6e8}
-.tail{color:#7d93b8;font-size:10px}
-.hol{background:#4a1520;border:1px solid #b3414f;color:#ffd7dd}
-body.light .hol{background:#ffe1e5;border-color:#e08a97;color:#7a1428}
-.hol.shift{background:#5c1a28}
-body.light .hol.shift{background:#ffd0d8}
-.empty{visibility:hidden}
-#sum{margin-top:12px;background:#161e2e;border:1px solid #2a3650;border-radius:12px;padding:12px;font-size:14px;line-height:1.7}
-body.light #sum{background:#fff;border-color:#c6cfe0}
-.set{margin-top:12px;background:#161e2e;border:1px solid #2a3650;border-radius:12px;padding:12px}
-body.light .set{background:#fff;border-color:#c6cfe0}
-.set label{display:block;margin:8px 0 2px;font-size:13px;color:#9fb2d4}
-body.light .set label{color:#5a6b8c}
-.set input,.set select{width:100%;box-sizing:border-box;background:#0f1626;border:1px solid #33415c;color:#e8ecf4;border-radius:8px;padding:8px;font-size:15px}
-body.light .set input,body.light .set select{background:#f4f6fb;color:#1c2430;border-color:#c6cfe0}
-.row{display:flex;gap:8px;align-items:center;margin:6px 0}
-.del{color:#ff7b7b;border:none;background:none;font-size:18px;padding:4px}
-.muted{color:#8fa3c8;font-size:12px;line-height:1.5}
-#err{color:#ff8080;font-size:13px;margin-top:8px;white-space:pre-wrap}
+:root{--bg:#0d1520;--panel:#16202e;--card:#1a2836;--txt:#e8eef5;--mut:#8fa3b8;--acc:#2f6fb2;--acc2:#3f8fd6;--red:#a03040;--red2:#c04858;}
+body.light{--bg:#eef2f7;--panel:#ffffff;--card:#f4f7fb;--txt:#1a2430;--mut:#5a6b7d;--acc:#2f6fb2;--acc2:#3f8fd6;--red:#f0d0d4;--red2:#d89098;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+h1{font-size:22px;margin:0}
+.icb{width:44px;height:44px;border-radius:50%;border:1px solid var(--acc);background:var(--panel);color:var(--txt);font-size:20px}
+.hbtns{display:flex;gap:8px}
+.err{display:none;margin:0 14px 8px;padding:10px;border-radius:8px;background:#5a1a1a;color:#ffd7d7;font-size:13px;white-space:pre-wrap}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.mtitle{font-size:19px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 14px}
+.dow{color:var(--mut);text-align:center;font-size:14px;padding:4px 0}
+.cell{background:var(--panel);border-radius:10px;min-height:64px;padding:6px 4px;text-align:center;cursor:pointer;border:1px solid transparent}
+.cell .num{font-size:18px}
+.cell .sub{font-size:10px;color:var(--mut)}
+.cell.shift{background:var(--acc);border-color:var(--acc2)}
+.cell.shift .sub{color:#dbe8f5}
+.cell.tail{opacity:.65}
+.cell.fest{background:var(--red);border-color:var(--red2)}
+.cell.fest .num{color:#fff}
+.cell.fest .sub{color:#ffd9d9}
+.cell.empty{background:transparent;cursor:default}
+.sum{margin:10px 14px;padding:14px;background:var(--card);border-radius:12px}
+.sum b{display:block;margin-bottom:6px}
+.sum .row{margin:2px 0}
+.panel{display:none;margin:12px 14px;padding:14px;background:var(--card);border-radius:12px}
+.panel.open{display:block}
+.panel h3{margin:0 0 10px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.frow label{flex:1;font-size:15px;color:var(--txt)}
+.frow input,.frow select{background:var(--panel);color:var(--txt);border:1px solid var(--mut);border-radius:8px;padding:8px;font-size:15px;max-width:140px}
+.seg{display:flex;gap:6px}
+.seg button{padding:8px 14px;border-radius:8px;border:1px solid var(--mut);background:var(--panel);color:var(--txt)}
+.seg button.on{background:var(--acc);border-color:var(--acc2);color:#fff}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}
+.prow input,.prow select{background:var(--panel);color:var(--txt);border:1px solid var(--mut);border-radius:8px;padding:8px}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-size:15px;margin-top:10px}
+.btn.ghost{background:transparent}
+.chk{width:22px;height:22px}
+.note{font-size:13px;color:var(--mut);margin:6px 0}
 </style>
 </head>
 <body>
-<div class="top">
-<button class="btn round" id="bHelp">?</button>
-<button class="btn round" id="bTheme">☀</button>
-<button class="btn round" id="bGear">⚙</button>
-<button class="btn round" id="bRep">📊</button>
+<header>
+  <h1>Календарь смен</h1>
+  <div class="hbtns">
+    <button class="icb" id="bHelp" title="Справка">?</button>
+    <button class="icb" id="bTheme" title="Тема">☀</button>
+    <button class="icb" id="bSet" title="Настройки">⚙</button>
+    <button class="icb" id="bStat" title="Статистика">📊</button>
+  </div>
+</header>
+<div class="err" id="err"></div>
+<div class="nav">
+  <button class="icb" id="bPrev">‹</button>
+  <div class="mtitle" id="mtitle"></div>
+  <button class="icb" id="bNext">›</button>
 </div>
-<h1>Календарь смен</h1>
-<div class="nav"><button class="btn" id="bPrev">‹</button><b id="mtitle"></b><button class="btn" id="bNext">›</button></div>
-<table id="cal"></table>
-<div id="sum"></div>
-<div id="setPanel" class="set" style="display:none"></div>
-<div id="err"></div>
+<div class="cal" id="cal"></div>
+<div class="sum" id="sum"></div>
+
+<div class="panel" id="help">
+  <h3>Как пользоваться</h3>
+  <div>• Нажмите на день — смена добавится или уберётся.<br>
+  • Смены идут по расписанию: первая смена и периодичность — в ⚙ настройках.<br>
+  • Состав бригады (3 или 4 чел.) меняется по датам в ⚙ настройках: при 3 чел. смена 24 часа (8 ночных), при 4 чел. — из 24 часов 2 часа сна не оплачиваются (22 ч, 6 ночных).<br>
+  • Праздничные дни подсвечены красным, часы в них — с двойной оплатой.<br>
+  • Сводка внизу: часы, ночные, деньги, выплаты 29-го и 14-го.</div>
+  <button class="btn ghost" data-close="help">Закрыть</button>
+</div>
+
+<div class="panel" id="stat">
+  <h3>Статистика по месяцам</h3>
+  <div id="statBody"></div>
+  <button class="btn ghost" data-close="stat">Закрыть</button>
+</div>
+
+<div class="panel" id="set">
+  <h3>Настройки</h3>
+  <div class="frow"><label>Ставка за час, ₽</label><input id="f_rate" type="number" inputmode="numeric"></div>
+  <div class="frow"><label>Ночные, %</label><input id="f_npct" type="number" inputmode="numeric"></div>
+  <div class="frow"><label>Праздничные, ×</label><input id="f_fm" type="number" inputmode="decimal" step="0.5"></div>
+  <div class="frow"><label>За первую половину месяца, %</label><input id="f_half" type="number" inputmode="numeric"></div>
+  <div class="frow"><label>Начало смены, ч</label><input id="f_sh" type="number" min="0" max="23" inputmode="numeric"></div>
+  <div class="frow"><label>Сон (не оплач.), с</label><input id="f_ss" type="number" min="0" max="23" inputmode="numeric"></div>
+  <div class="frow"><label>Сон, до</label><input id="f_se" type="number" min="1" max="24" inputmode="numeric"></div>
+  <div class="frow"><label>Первая смена</label><input id="f_first" type="date"></div>
+  <div class="frow"><label>Через каждые, дней</label><input id="f_period" type="number" min="1" inputmode="numeric"></div>
+  <div class="frow"><label>Перенесённые выходные считать праздничными</label><input id="f_tf" type="checkbox" class="chk"></div>
+  <div class="frow"><label>Состав по умолчанию</label>
+    <div class="seg"><button id="c3" type="button">3 чел.</button><button id="c4" type="button">4 чел.</button></div>
+  </div>
+  <h3 style="margin-top:14px">Состав бригады по датам</h3>
+  <div class="note">С указанной даты смены идут в новом составе. Смена, начавшаяся раньше, остаётся по старому составу.</div>
+  <div id="plist"></div>
+  <button class="btn ghost" id="addP" type="button">+ Добавить период</button>
+  <button class="btn" id="saveSet" type="button">Сохранить</button>
+  <button class="btn ghost" data-close="set" type="button">Отмена</button>
+</div>
+
 <script>
-window.onerror=function(m){document.getElementById('err').textContent='Ошибка скрипта: '+m;return false;};
+'use strict';
+window.addEventListener('error', function(e){
+  var el = document.getElementById('err');
+  el.style.display='block';
+  el.textContent = 'Ошибка скрипта: ' + e.message;
+});
 
-var FIXED=[[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[2,23],[3,8],[5,1],[5,9],[6,12],[11,4]];
-var TRANS={2026:[[1,9],[12,31]],2027:[[2,22],[11,5],[12,31]]};
-var DEF={rate:400,nightPct:25,holMult:2,transferHol:0,firstHalfPct:50,start3:12,start4:9,sleep:2,nightFrom:22,nightTo:6,crew3:3,firstShift:'2026-12-03',interval:4,periods:[]};
+(function(){
+function $(id){return document.getElementById(id);}
+var LS='sc3_';
+var DEF={rate:400,npct:25,fm:2,half:50,sh:9,ss:22,se:24,first:'2026-12-03',period:4,crewDef:3,tf:false,theme:'dark',periods:[],manual:{}};
+var state={};
+try{state=JSON.parse(localStorage.getItem(LS))||{};}catch(e){state={};}
+for(var k in DEF){if(!(k in state))state[k]=DEF[k];}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
-function load(){
-  try{var s=JSON.parse(localStorage.getItem('smena')||'null');
-    if(s){for(var k in DEF)if(!(k in s))s[k]=DEF[k];return s;}
-  }catch(e){}
-  return JSON.parse(JSON.stringify(DEF));
-}
-var S=load();
-function save(){try{localStorage.setItem('smena',JSON.stringify(S));}catch(e){}}
+var TRANSFER={'2026':['2026-01-09','2026-12-31'],'2027':['2027-02-22','2027-11-05','2027-12-31']};
+function pad(n){return (n<10?'0':'')+n;}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function pdate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function HM(d,h){return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,0,0);}
 
-var MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-var WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-var cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+function isFest(d){var m=d.getMonth(),dd=d.getDate();
+ return (m===0&&dd<=8)||(m===1&&dd===23)||(m===2&&dd===8)||(m===4&&(dd===1||dd===9))||(m===5&&dd===12)||(m===10&&dd===4);}
+function isTrans(d){var a=TRANSFER[d.getFullYear()]||[];return a.indexOf(iso(d))>=0;}
+function isRed(d){return isFest(d)||(state.tf&&isTrans(d));}
+function mult(d){return isRed(d)?state.fm:1;}
 
-function p2(n){return (n<10?'0':'')+n;}
-function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-function pis(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
-function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
-function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function crewFor(date){
+ var c=state.crewDef, best=null, key=iso(date);
+ for(var i=0;i<state.periods.length;i++){
+  var p=state.periods[i];
+  if(p.date<=key&&(!best||p.date>best.date))best=p;
+ }
+ if(best)c=best.crew;
+ return c;
+}
+function genShiftOn(d){
+ var a=pdate(state.first);
+ var diff=Math.round((d-a)/864e5);
+ return diff>=0&&(diff%state.period)===0;
+}
+function shiftOn(d){
+ var key=iso(d);
+ if(Object.prototype.hasOwnProperty.call(state.manual,key))return state.manual[key]?crewFor(d):0;
+ return genShiftOn(d)?crewFor(d):0;
+}
+function ovH(a1,a2,b1,b2){var s=Math.max(a1,b1),e=Math.min(a2,b2);return e>s?(e-s)/36e5:0;}
 
-function holT(d){
-  var m=d.getMonth()+1,dd=d.getDate(),i;
-  for(i=0;i<FIXED.length;i++)if(FIXED[i][0]===m&&FIXED[i][1]===dd)return 'h';
-  if(S.transferHol){var t=TRANS[d.getFullYear()]||[];
-    for(i=0;i<t.length;i++)if(t[i][0]===m&&t[i][1]===dd)return 't';}
-  return '';
-}
-function inNight(h){
-  if(S.nightFrom<S.nightTo)return h>=S.nightFrom&&h<S.nightTo;
-  return h>=S.nightFrom||h<S.nightTo;
-}
-function crewFor(ds){
-  var c=S.crew3,arr=(S.periods||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;}),i;
-  for(i=0;i<arr.length;i++)if(arr[i].date<=ds)c=+arr[i].people;
-  return c;
-}
-function shiftsForMonth(y,m){
-  var f=pis(S.firstShift);
-  var ms=new Date(y,m,1),me=new Date(y,m+1,0);
-  var d=new Date(f.getFullYear(),f.getMonth(),f.getDate());
-  while(+addD(d,1)<+ms)d=addD(d,+S.interval);
-  var r=[];
-  while(+d<=+me){r.push(new Date(d));d=addD(d,+S.interval);}
-  return r;
-}
-function calcShift(sd,crew){
-  var is4=(crew===4);
-  var start=is4?+S.start4:+S.start3;
-  var slots=[],nSeen=0,i,t,h,day,nt,paid,sl,ht;
-  for(i=0;i<24;i++){
-    t=new Date(sd.getFullYear(),sd.getMonth(),sd.getDate(),start+i);
-    h=t.getHours();day=new Date(t.getFullYear(),t.getMonth(),t.getDate());
-    nt=inNight(h);paid=true;sl=false;
-    if(is4&&nt&&nSeen<+S.sleep){paid=false;sl=true;nSeen++;}
-    ht=holT(day);
-    slots.push({day:day,night:nt,paid:paid,sleep:sl,hol:ht});
+function dayInfo(d){
+ var ds=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ var de=new Date(ds.getTime()+864e5);
+ var dsT=ds.getTime(),deT=de.getTime(),H=36e5;
+ var total=0,night=0,paid=0,npaid=0,money=0,started=0;
+ for(var kk=-1;kk<=0;kk++){
+  var sd=addDays(ds,kk);
+  var c=shiftOn(sd);
+  if(!c)continue;
+  var s1=HM(sd,state.sh), s2=new Date(s1.getTime()+864e5);
+  var a=Math.max(s1,ds), b=Math.min(s2,de);
+  var t=ovH(s1,s2,ds,de);
+  var n=ovH(s1,s2,HM(sd,22),de)+ovH(s1,s2,ds,HM(sd,6));
+  var sl=0, nsl=0;
+  if(c===4){
+   var sA=state.ss, sB=state.se;
+   if(sB<=24){sl=ovH(s1,s2,HM(sd,sA),HM(sd,sB));}
+   else{
+    sl=ovH(s1,s2,HM(sd,sA),de)+ovH(s1,s2,ds,HM(sd,sB-24));
+   }
+   nsl=Math.min(sl,n);
   }
-  return slots;
+  paid+=t-sl; npaid+=n-nsl; total+=t; night+=n;
+  var m=mult(d);
+  money+=(t-sl-(n-nsl))*state.rate*m+(n-nsl)*state.rate*m*(1+state.npct/100);
+  if(kk===0)started=c;
+ }
+ return {total:total,paid:paid,night:night,npaid:npaid,money:money,started:started};
 }
-function monthCalc(y,m){
-  var sh=shiftsForMonth(y,m),tot={hours:0,night:0,hol:0,pay:0,shifts:[]},i,j,sl;
-  for(i=0;i<sh.length;i++){
-    var crew=crewFor(iso(sh[i]));
-    var slots=calcShift(sh[i],crew);
-    tot.shifts.push({d:sh[i],crew:crew,slots:slots});
-    for(j=0;j<slots.length;j++){
-      sl=slots[j];
-      if(sl.day.getFullYear()===y&&sl.day.getMonth()===m&&sl.paid){
-        tot.hours++;
-        if(sl.night)tot.night++;
-        if(sl.hol)tot.hol++;
-        var r=+S.rate;
-        if(sl.hol)r*=S.holMult;
-        if(sl.night)r*=(1+S.nightPct/100);
-        tot.pay+=r;
-      }
-    }
-  }
-  tot.pay=Math.round(tot.pay);
-  return tot;
-}
+
+var MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var cur=new Date();
+function fmtMoney(v){v=Math.round(v);return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u2009')+' ₽';}
+
+function closePanels(){['help','stat','set'].forEach(function(id){$(id).classList.remove('open');});}
+
 function render(){
-  var y=cur.getFullYear(),m=cur.getMonth();
-  document.getElementById('mtitle').textContent=MN[m]+' '+y;
-  var t=monthCalc(y,m);
-  var firstWD=(new Date(y,m,1).getDay()+6)%7;
-  var dim=new Date(y,m+1,0).getDate();
-  var startSet={},tailSet={},i,s;
-  for(i=0;i<t.shifts.length;i++){
-    s=t.shifts[i];startSet[iso(s.d)]=s;
-    var tl=addD(s.d,1);if(tl.getMonth()===m)tailSet[iso(tl)]=1;
-  }
-  var html='<tr>';
-  for(i=0;i<WD.length;i++)html+='<th>'+WD[i]+'</th>';
-  html+='</tr><tr>';
-  for(i=0;i<firstWD;i++)html+='<td><div class="day empty"></div></td>';
-  var cell=firstWD,dd,d,ids,cls,tag;
-  for(dd=1;dd<=dim;dd++){
-    d=new Date(y,m,dd);ids=iso(d);
-    cls='day';if(startSet[ids])cls+=' shift';if(holT(d))cls+=' hol';
-    tag='';
-    if(startSet[ids])tag='<div class="tag">смена '+startSet[ids].crew+' ч.</div>';
-    else if(tailSet[ids])tag='<div class="tag tail">хвост</div>';
-    html+='<td><div class="'+cls+'"><div class="n">'+dd+'</div>'+tag+'</div></td>';
-    cell++;
-    if(cell%7===0&&dd<dim)html+='</tr><tr>';
-  }
-  var rest=(7-cell%7)%7;
-  for(i=0;i<rest;i++)html+='<td><div class="day empty"></div></td>';
-  html+='</tr>';
-  document.getElementById('cal').innerHTML=html;
-  renderSum(t,y,m);
+ var y=cur.getFullYear(), m=cur.getMonth();
+ $('mtitle').textContent=MON[m]+' '+y;
+ var cal=$('cal'); cal.innerHTML='';
+ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(w){
+  var e=document.createElement('div');e.className='dow';e.textContent=w;cal.appendChild(e);});
+ var first=new Date(y,m,1);
+ var off=(first.getDay()+6)%7;
+ for(var i=0;i<off;i++){var e0=document.createElement('div');e0.className='cell empty';cal.appendChild(e0);}
+ var d=new Date(y,m,1), T=0,N=0,M=0,S=0;
+ while(d.getMonth()===m){
+  var info=dayInfo(d);
+  var e1=document.createElement('div');
+  e1.className='cell'; e1.setAttribute('data-date',iso(d));
+  if(isRed(d))e1.classList.add('fest');
+  if(info.started)e1.classList.add('shift');
+  else if(info.paid>0)e1.classList.add('tail');
+  var sub='';
+  if(info.started)sub='смена '+info.started+' ч.';
+  else if(info.paid>0)sub='хвост';
+  else if(isRed(d))sub='праздник';
+  e1.innerHTML='<div class="num">'+d.getDate()+'</div><div class="sub">'+sub+'</div>';
+  cal.appendChild(e1);
+  T+=info.paid;N+=info.npaid;M+=info.money;if(info.started)S++;
+  d.setDate(d.getDate()+1);
+ }
+ var days=new Date(y,m+1,0).getDate();
+ var half=0;
+ var dd=new Date(y,m,1);
+ for(var i2=0;i2<days;i2++){if(i2<15)half+=dayInfo(dd).money;dd.setDate(dd.getDate()+1);}
+ var halfSum=Math.round(M*state.half/100);
+ $('sum').innerHTML='<b>Сводка за '+MON[m]+' '+y+'</b>'
+  +'<div class="row">Смен: '+S+'</div>'
+  +'<div class="row">Часов: '+T+' (ночных: '+N+')</div>'
+  +'<div class="row">Начислено: '+fmtMoney(M)+'</div>'
+  +'<div class="row">За первую половину месяца ('+pad(Math.min(29,days))+'.'+pad(m+1)+'.'+y+'): '+fmtMoney(halfSum)+'</div>'
+  +'<div class="row">Окончательный расчёт (14.'+pad((m+1)%12+1)+'.'+(m===11?y+1:y)+'): '+fmtMoney(M-halfSum)+'</div>';
 }
-function renderSum(t,y,m){
-  var nxt=new Date(y,m+1,14);
-  var half=Math.round(t.pay*S.firstHalfPct/100),restP=t.pay-half;
-  document.getElementById('sum').innerHTML=
-    '<b>Сводка за '+MN[m].toLowerCase()+' '+y+'</b><br>'+
-    'Смен: '+t.shifts.length+'<br>'+
-    'Часов: '+t.hours+' (ночных: '+t.night+(t.hol?', праздничных: '+t.hol:'')+')<br>'+
-    'Начислено: '+fmt(t.pay)+' ₽<br>'+
-    'За первую половину месяца (29.'+p2(m+1)+'.'+y+'): '+fmt(half)+' ₽<br>'+
-    'Окончательный расчёт (14.'+p2(nxt.getMonth()+1)+'.'+nxt.getFullYear()+'): '+fmt(restP)+' ₽';
+
+function renderStat(){
+ var a=pdate(state.first);
+ var y=a.getFullYear(), m=a.getMonth(), now=new Date();
+ var out='<table style="width:100%;font-size:14px"><tr><td></td><td>смен</td><td>часов</td><td>ночных</td><td>сумма</td></tr>';
+ var guard=0;
+ while((y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth()))&&guard<60){
+  var my=new Date(y,m,1), T=0,N=0,M=0,S=0, d2=new Date(y,m,1);
+  while(d2.getMonth()===m){var i=dayInfo(d2);T+=i.paid;N+=i.npaid;M+=i.money;if(i.started)S++;d2.setDate(d2.getDate()+1);}
+  out+='<tr><td>'+MON[m].slice(0,3)+' '+y+'</td><td>'+S+'</td><td>'+T+'</td><td>'+N+'</td><td>'+fmtMoney(M)+'</td></tr>';
+  m++;if(m>11){m=0;y++;}guard++;
+ }
+ out+='</table>';
+ $('statBody').innerHTML=out;
 }
-function numInput(id,label,val,hint){
-  return '<label>'+label+'</label><input id="'+id+'" type="number" value="'+val+'">'+
-    (hint?'<div class="muted">'+hint+'</div>':'');
+
+// ——— периоды ———
+function renderPeriods(){
+ var box=$('plist'); box.innerHTML='';
+ state.periods.forEach(function(p,idx){
+  var r=document.createElement('div'); r.className='prow';
+  var di=document.createElement('input'); di.type='date'; di.value=p.date;
+  var se=document.createElement('select');
+  var o3=document.createElement('option');o3.value=3;o3.textContent='3 чел.';
+  var o4=document.createElement('option');o4.value=4;o4.textContent='4 чел.';
+  se.appendChild(o3);se.appendChild(o4);se.value=String(p.crew);
+  var x=document.createElement('button');x.type='button';x.textContent='✕';x.className='btn ghost';x.style.marginTop='0';x.style.padding='8px 10px';
+  x.addEventListener('click',function(){state.periods.splice(idx,1);renderPeriods();});
+  di.addEventListener('change',function(){p.date=di.value;});
+  se.addEventListener('change',function(){p.crew=+se.value;});
+  r.appendChild(di);r.appendChild(se);r.appendChild(x);
+  box.appendChild(r);
+ });
 }
-function renderSet(){
-  var p=document.getElementById('setPanel');
-  if(p.style.display==='none')return;
-  var per='';
-  var arr=(S.periods||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-  for(var i=0;i<arr.length;i++){
-    per+='<div class="row"><input type="date" class="pDate" value="'+arr[i].date+'">'+
-      '<select class="pCrew"><option value="3"'+(arr[i].people==3?' selected':'')+'>3 чел.</option>'+
-      '<option value="4"'+(arr[i].people==4?' selected':'')+'>4 чел.</option></select>'+
-      '<button class="del" data-i="'+i+'">✕</button></div>';
-  }
-  p.innerHTML='<b>Настройки</b>'+
-    numInput('sRate','Ставка за час, ₽',S.rate)+
-    numInput('sNight','Ночные, %',S.nightPct)+
-    numInput('sHol','Праздничные, ×',S.holMult)+
-    '<label><input type="checkbox" id="sTr"'+(S.transferHol?' checked':'')+'> Перенесённые выходные считать праздничными</label>'+
-    numInput('sHalf','За первую половину месяца, %',S.firstHalfPct,'Выплата 29-го числа, остаток — окончательный расчёт 14-го')+
-    numInput('sNF','Ночные с (час)',S.nightFrom)+
-    numInput('sNT','Ночные до (час)',S.nightTo)+
-    numInput('sS3','Начало смены при 3 чел., час',S.start3)+
-    numInput('sS4','Начало смены при 4 чел., час',S.start4,'Смена 9:00–9:00, 2 часа на сон: оплачивается 22 ч, из них 6 ночных')+
-    numInput('sSl','Часов на сон при 4 чел.',S.sleep)+
-    numInput('sCrew3','Состав по умолчанию, чел.',S.crew3)+
-    '<label>Первая смена</label><input type="date" id="sFirst" value="'+S.firstShift+'">'+
-    numInput('sInt','Периодичность смен, дней',S.interval)+
-    '<hr><b>Состав бригады по датам</b><div class="muted">С указанной даты смены идут по новому составу. Смена, начавшаяся раньше, целиком по старому составу.</div>'+per+
-    '<button class="btn" id="addPer">+ Добавить период</button>'+
-    '<hr><button class="btn" id="closeSet">Готово</button>';
-  bindSet();
+$('addP').addEventListener('click',function(){
+ state.periods.push({date:iso(new Date()),crew:4});
+ renderPeriods();
+});
+
+// ——— настройки ———
+function openSet(){
+ $('f_rate').value=state.rate; $('f_npct').value=state.npct; $('f_fm').value=state.fm;
+ $('f_half').value=state.half; $('f_sh').value=state.sh; $('f_ss').value=state.ss; $('f_se').value=state.se;
+ $('f_first').value=state.first; $('f_period').value=state.period; $('f_tf').checked=state.tf;
+ $('c3').className=state.crewDef===3?'on':''; $('c4').className=state.crewDef===4?'on':'';
+ renderPeriods();
+ closePanels(); $('set').classList.add('open');
 }
-function bindSet(){
-  var ids=['sRate','sNight','sHol','sHalf','sNF','sNT','sS3','sS4','sSl','sCrew3','sInt'];
-  for(var i=0;i<ids.length;i++){
-    (function(id){
-      document.getElementById(id).oninput=function(){
-        var key={sRate:'rate',sNight:'nightPct',sHol:'holMult',sHalf:'firstHalfPct',sNF:'nightFrom',sNT:'nightTo',sS3:'start3',sS4:'start4',sSl:'sleep',sCrew3:'crew3',sInt:'interval'}[id];
-        S[key]=+this.value||0;save();render();
-      };
-    })(ids[i]);
-  }
-  document.getElementById('sTr').onchange=function(){S.transferHol=this.checked?1:0;save();render();};
-  document.getElementById('sFirst').onchange=function(){if(this.value){S.firstShift=this.value;save();render();}};
-  document.getElementById('addPer').onclick=function(){
-    S.periods.push({date:iso(new Date()),people:3});save();renderSet();render();
-  };
-  var dels=document.querySelectorAll('.del');
-  for(var i=0;i<dels.length;i++){
-    dels[i].onclick=function(){
-      var idx=+this.getAttribute('data-i');
-      var arr=(S.periods||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-      var target=arr[idx].date;
-      S.periods=S.periods.filter(function(x){return !(x.date===target&&+x.people===+arr[idx].people);});
-      save();renderSet();render();
-    };
-  }
-  var dts=document.querySelectorAll('.pDate'),cws=document.querySelectorAll('.pCrew');
-  for(i=0;i<dts.length;i++){
-    (function(k){
-      dts[k].onchange=function(){
-        var arr=(S.periods||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-        var old=arr[k];S.periods=S.periods.filter(function(x){return x!==old;});
-        S.periods.push({date:this.value||old.date,people:+old.people});
-        save();renderSet();render();
-      };
-      cws[k].onchange=function(){
-        var arr=(S.periods||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-        var old=arr[k];S.periods=S.periods.filter(function(x){return x!==old;});
-        S.periods.push({date:old.date,people:+this.value});
-        save();renderSet();render();
-      };
-    })(i);
-  }
-  document.getElementById('closeSet').onclick=function(){
-    document.getElementById('setPanel').style.display='none';
-  };
-}
-document.getElementById('bPrev').onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render();};
-document.getElementById('bNext').onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render();};
-document.getElementById('bGear').onclick=function(){
-  var p=document.getElementById('setPanel');
-  p.style.display=(p.style.display==='none')?'block':'none';renderSet();
-};
-document.getElementById('bTheme').onclick=function(){
-  document.body.classList.toggle('light');
-};
-document.getElementById('bRep').onclick=function(){render();};
-document.getElementById('bHelp').onclick=function(){
-  alert('Календарь смен.\nСмены строятся автоматически: первая смена и периодичность — в настройках.\nПри 3 чел.: смена 24 ч, ночных 8.\nПри 4 чел.: смена 9:00–9:00, 2 часа на сон не оплачиваются — 22 ч, из них 6 ночных.\nПраздничные дни выделены красным, часы в них оплачиваются с множителем.\nСостав бригады можно менять по датам в настройках.');
-};
+$('c3').addEventListener('click',function(){state.crewDef=3;$('c3').className='on';$('c4').className='';});
+$('c4').addEventListener('click',function(){state.crewDef=4;$('c4').className='on';$('c3').className='';});
+$('saveSet').addEventListener('click',function(){
+ state.rate=+$('f_rate').value||400;
+ state.npct=+$('f_npct').value||0;
+ state.fm=+$('f_fm').value||2;
+ state.half=+$('f_half').value||0;
+ state.sh=Math.min(23,Math.max(0,+$('f_sh').value||0));
+ state.ss=Math.min(23,Math.max(0,+$('f_ss').value||22));
+ state.se=Math.min(24,Math.max(1,+$('f_se').value||24));
+ state.first=$('f_first').value||state.first;
+ state.period=Math.max(1,+$('f_period').value||4);
+ state.tf=$('f_tf').checked;
+ save(); closePanels(); render();
+});
+
+// ——— единый обработчик нажатий ———
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var cl=t.closest?t.closest('[data-close]'):null;
+ if(cl){closePanels();return;}
+ if(t.id==='bHelp'){closePanels();$('help').classList.add('open');return;}
+ if(t.id==='bSet'){openSet();return;}
+ if(t.id==='bStat'){closePanels();renderStat();$('stat').classList.add('open');return;}
+ if(t.id==='bTheme'){state.theme=state.theme==='dark'?'light':'dark';document.body.classList.toggle('light',state.theme==='light');save();return;}
+ if(t.id==='bPrev'){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render();return;}
+ if(t.id==='bNext'){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render();return;}
+ var cell=t.closest?t.closest('[data-date]'):null;
+ if(cell){
+  var d=pdate(cell.getAttribute('data-date'));
+  var key=iso(d);
+  if(shiftOn(d)){state.manual[key]=false;}
+  else{state.manual[key]=true;}
+  save(); render();
+ }
+});
+
+if(state.theme==='light')document.body.classList.add('light');
 render();
+})();
 </script>
 </body>
 </html>
