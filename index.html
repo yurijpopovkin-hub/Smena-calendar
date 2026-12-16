@@ -1,211 +1,323 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Календарь смен</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #12141c;
-    color: #e8eaf2;
-    min-height: 100vh;
-    padding: 16px;
-  }
-  h1 { text-align: center; font-size: 24px; margin-bottom: 16px; }
-  .top {
-    display: flex; justify-content: center; align-items: center;
-    gap: 12px; margin-bottom: 16px;
-  }
-  .top button {
-    background: #1f2637; color: #e8eaf2; border: none;
-    font-size: 22px; padding: 8px 18px; border-radius: 10px;
-    cursor: pointer;
-  }
-  .month { font-size: 20px; font-weight: 600; min-width: 170px; text-align: center; }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { color: #8a93a8; font-weight: 600; padding: 6px 0; font-size: 14px; }
-  td { padding: 4px; }
-  .day {
-    position: relative;
-    background: #1b2130; border-radius: 10px;
-    height: 58px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    cursor: pointer; user-select: none;
-  }
-  .day .num { font-size: 16px; font-weight: 600; }
-  .day .info { font-size: 11px; color: #4fc3f7; margin-top: 2px; white-space: nowrap; }
-  .day.shift4 { background: #1d3a2a; border: 1px solid #2e7d4f; }
-  .day.shift4 .info { color: #66d98f; }
-  .day.shift3 { background: #3a2d1d; border: 1px solid #7d5f2e; }
-  .day.shift3 .info { color: #e0b45e; }
-  .day.today { outline: 2px solid #4fc3f7; }
-  .day.empty { background: transparent; cursor: default; }
-  .total {
-    margin-top: 16px; text-align: center; font-size: 17px;
-    background: #1b2130; border-radius: 12px; padding: 12px;
-  }
-  .hint { text-align: center; color: #8a93a8; font-size: 13px; margin-top: 12px; }
-  .menu {
-    display: none;
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    background: #232a3d; border-radius: 14px; padding: 18px;
-    flex-direction: column; gap: 10px; z-index: 10; min-width: 220px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.6);
-  }
-  .menu.open { display: flex; }
-  .menu button {
-    background: #31405f; color: #fff; border: none;
-    padding: 12px; border-radius: 10px; font-size: 16px; cursor: pointer;
-  }
-  .menu button.del { background: #5f3140; }
-  .overlay {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 9;
-  }
-  .overlay.open { display: block; }
+:root{--bg:#eef1f6;--card:#fff;--text:#1c2733;--muted:#7a8794;--green:#c8e6c9;--green-t:#2e7d32;--blue:#bbdefb;--blue-t:#1565c0;--red:#ffcdd2;--red-t:#c62828;--orange:#ffe0b2;--orange-t:#e65100;--accent:#1976d2;--line:rgba(128,140,150,.25);}
+body.dark{--bg:#12161c;--card:#1c232c;--text:#e6eaf0;--muted:#8b98a5;--green:#1f3a26;--green-t:#7bd389;--blue:#16283f;--blue-t:#6fb1ff;--red:#3f1a1f;--red-t:#ff8a8a;--orange:#42301a;--orange-t:#ffb74d;--accent:#42a5f5;--line:rgba(128,140,150,.25);}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;padding:12px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);}
+h1{font-size:26px;margin:6px 0 14px;}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+button{border:none;border-radius:24px;padding:10px 16px;font-size:15px;background:var(--card);color:var(--text);font-family:inherit;}
+button.primary{background:var(--accent);color:#fff;}
+button.ghost{background:var(--card);}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px;}
+.nav{display:flex;align-items:center;justify-content:space-between;}
+.month-title{font-size:22px;font-weight:600;}
+.summary{display:flex;justify-content:center;gap:14px;font-size:17px;font-weight:600;flex-wrap:wrap;}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.dow{text-align:center;font-size:13px;color:var(--muted);padding:4px 0;}
+.day{aspect-ratio:1/1;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;position:relative;user-select:none;-webkit-user-select:none;}
+.day.empty{border-color:transparent;background:transparent;}
+.day .lbl{font-size:10px;margin-top:2px;font-weight:600;}
+.day.t3{background:var(--green);color:var(--green-t);}
+.day.t4{background:var(--blue);color:var(--blue-t);}
+.day.tv{background:var(--red);color:var(--red-t);}
+.day .num.holiday{color:var(--orange-t);}
+.day .num.weekend{color:var(--red-t);}
+.day.today{outline:2px solid var(--accent);}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;flex-wrap:wrap;color:var(--muted);}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);}
+th{color:var(--muted);font-weight:600;}
+tr.total td{font-weight:700;border-top:2px solid var(--line);}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10;}
+.overlay.show{display:flex;}
+.sheet{background:var(--card);color:var(--text);border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:520px;max-height:85vh;overflow:auto;}
+.sheet h3{margin:0 0 12px;}
+.sheet label{display:block;font-size:14px;margin:10px 0 4px;color:var(--muted);}
+.sheet input,.sheet select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;}
+.sheet .row{display:flex;gap:8px;margin-top:14px;}
+.sheet .row button{flex:1;}
+.sheet p{font-size:14px;line-height:1.5;margin:8px 0;}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 6px;text-align:center;}
 </style>
 </head>
 <body>
-
 <h1>Календарь смен</h1>
-
-<div class="top">
-  <button id="prev">&#8592;</button>
-  <div class="month" id="monthName"></div>
-  <button id="next">&#8594;</button>
+<div class="bar">
+<button id="themeBtn">Тёмная</button>
+<button id="statsBtn">Статистика</button>
+<button id="fillBtn" class="primary">Заполнить</button>
+<button id="vacBtn" class="ghost">&#9881;</button>
+<button id="helpBtn" class="ghost">?</button>
+</div>
+<div class="card nav">
+<button id="prevBtn">&larr;</button>
+<div class="month-title" id="monthTitle"></div>
+<button id="nextBtn">&rarr;</button>
+</div>
+<div class="card summary" id="summary"></div>
+<div id="calWrap">
+<div class="card">
+<div class="grid" id="dowRow"></div>
+<div class="grid" id="daysGrid"></div>
+</div>
+<div class="card legend" id="legend"></div>
+<div class="hint">Тап — смена (3 чел &rarr; 4 чел &rarr; пусто). Долгое нажатие — подмена 3 &harr; 4.</div>
+</div>
+<div id="statsWrap" style="display:none">
+<div class="card" id="statsBody"></div>
 </div>
 
-<table>
-  <tr><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th></tr>
-  <tbody id="grid"></tbody>
-</table>
+<div class="overlay" id="fillOverlay">
+<div class="sheet">
+<h3>Заполнить график</h3>
+<label>Первая смена</label>
+<input type="date" id="fillStart">
+<label>Ритм</label>
+<select id="fillRhythm">
+<option value="4">Сутки через трое (смена раз в 4 дня)</option>
+<option value="3">Сутки через двое (смена раз в 3 дня)</option>
+<option value="2">Сутки через сутки (смена раз в 2 дня)</option>
+</select>
+<label>Состав смены</label>
+<select id="fillCrew"><option value="3">3 человека — 24 ч, 8 ночных</option><option value="4">4 человека — 22 ч, 6 ночных</option></select>
+<label>Количество смен</label>
+<input type="number" id="fillCount" value="8" min="1" max="62">
+<div class="row">
+<button id="fillApply" class="primary">Применить</button>
+<button id="fillCancel">Отмена</button>
+</div>
+<div class="hint" style="margin-top:10px">Старые отметки смен будут стёрты. Отпуск сохранится.</div>
+</div>
+</div>
 
-<div class="total" id="total"></div>
-<div class="hint">Нажми на день: 4 чел = 22 ч, 3 чел = 24 ч. Повторное нажатие снимает смену.</div>
+<div class="overlay" id="vacOverlay">
+<div class="sheet">
+<h3>Отпуск</h3>
+<label>Дата начала отпуска</label>
+<input type="date" id="vacStart">
+<label>Количество дней (без праздников)</label>
+<input type="number" id="vacDays" value="28" min="1" max="365">
+<div class="row">
+<button id="vacApply" class="primary">Применить</button>
+<button id="vacRemove">Убрать отпуск</button>
+<button id="vacCancel">Отмена</button>
+</div>
+<div class="hint" style="margin-top:10px">Нерабочие праздничные дни в счёт отпуска не входят и продлевают его окончание.</div>
+</div>
+</div>
 
-<div class="overlay" id="overlay"></div>
-<div class="menu" id="menu">
-  <button data-type="4">4 человека — 22 ч</button>
-  <button data-type="3">3 человека — 24 ч</button>
-  <button class="del" id="delBtn">Убрать смену</button>
-  <button id="cancelBtn">Отмена</button>
+<div class="overlay" id="helpOverlay">
+<div class="sheet">
+<h3>Инструкция</h3>
+<p><b>Отметить смену.</b> Тап по дню: пусто &rarr; «3 чел» (24 ч) &rarr; «4 чел» (22 ч) &rarr; пусто.</p>
+<p><b>Подмена.</b> Долгое нажатие (секунда) на дне меняет состав 3 &harr; 4 — например, вышел четвёртый на подмену.</p>
+<p><b>Заполнить.</b> Кнопка ставит смены автоматически: первая смена, ритм (по умолчанию «сутки через трое»), состав и количество смен. Старые отметки смен стираются.</p>
+<p><b>Отпуск.</b> Кнопка &#9881;: дата начала и количество дней. Конец отпуска считается автоматически, праздники (1–8 января, 23 февраля, 8 марта, 1 и 9 мая, 12 июня, 4 ноября) в счёт отпуска не входят и сдвигают окончание. «Убрать отпуск» стирает разметку.</p>
+<p><b>Цвета.</b> Зелёный — 3 чел, синий — 4 чел, красный — отпуск. Выходные (сб, вс) — красные числа, праздники — оранжевые.</p>
+<p><b>Смена 9:00–9:00.</b> Если смена начинается в последний день месяца, часы делятся между месяцами по факту: 15 часов — месяцу начала, 9 — следующему. Ночные (22:00–6:00) делятся так же: 2 часа месяцу начала, 6 — следующему. У состава «4 чел» из часов вычитается 2 часа сна (22:00–24:00).</p>
+<p><b>Статистика.</b> Кнопка показывает смены, часы, ночные и дни отпуска по каждому месяцу и итог за год.</p>
+<p><b>Важно.</b> Отметки хранятся в браузере каждого телефона. Файл можно переслать коллегам — каждый заполняет свой график.</p>
+<div class="row"><button id="helpClose" class="primary">Понятно</button></div>
+</div>
 </div>
 
 <script>
-var MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+(function(){
+"use strict";
+var MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var DOW=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+var HOLIDAYS={'01-01':1,'01-02':1,'01-03':1,'01-04':1,'01-05':1,'01-06':1,'01-07':1,'01-08':1,'02-23':1,'03-08':1,'05-01':1,'05-09':1,'06-12':1,'11-04':1};
+var view=new Date(); view.setDate(1);
+var marks={};
+try{marks=JSON.parse(localStorage.getItem('sc_marks')||'{}')||{};}catch(e){marks={};}
+function save(){try{localStorage.setItem('sc_marks',JSON.stringify(marks));}catch(e){}}
+function pad(n){return (n<10?'0':'')+n;}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function isHoliday(d){return HOLIDAYS.hasOwnProperty(pad(d.getMonth()+1)+'-'+pad(d.getDate()));}
+function isWeekend(d){var w=d.getDay();return w===0||w===6;}
+function lastDayOf(y,m){return new Date(y,m+1,0).getDate();}
+function shiftHours(t){return t==='4'?22:24;}
+function shiftNights(t){return t==='4'?6:8;}
+// Части смены, начавшейся в последний день месяца: [часы в этом месяце, ночные в этом месяце]
+function splitStart(t){return t==='4'?[13,0]:[15,2];}
+function splitNext(t){return [9,6];}
 
-var today = new Date();
-var viewYear = today.getFullYear();
-var viewMonth = today.getMonth();
+var dowRow=document.getElementById('dowRow');
+DOW.forEach(function(w){var el=document.createElement('div');el.className='dow';el.textContent=w;dowRow.appendChild(el);});
+var grid=document.getElementById('daysGrid');
 
-var shifts = {};
-try {
-  shifts = JSON.parse(localStorage.getItem("smeni") || "{}");
-} catch(e) { shifts = {}; }
-
-function key(y, m, d) { return y + "-" + m + "-" + d; }
-
-function save() {
-  localStorage.setItem("smeni", JSON.stringify(shifts));
+function renderSummary(){
+ var y=view.getFullYear(),m=view.getMonth();
+ var hours=0,nights=0;
+ var first=new Date(y,m,1);
+ for(var d=1;d<=lastDayOf(y,m);d++){
+   var k=y+'-'+pad(m+1)+'-'+pad(d);
+   var t=marks[k];
+   if(t==='3'||t==='4'){
+     if(d===lastDayOf(y,m)){var sp=splitStart(t);hours+=sp[0];nights+=sp[1];}
+     else{hours+=shiftHours(t);nights+=shiftNights(t);}
+   }
+ }
+ var pm=new Date(y,m-1,1);var pml=lastDayOf(pm.getFullYear(),pm.getMonth());
+ var pk=pm.getFullYear()+'-'+pad(pm.getMonth()+1)+'-'+pad(pml);
+ var pt=marks[pk];
+ if(pt==='3'||pt==='4'){var sn=splitNext(pt);hours+=sn[0];nights+=sn[1];}
+ var sh=hours/24;
+ var shStr=(Math.round(sh*100)/100).toString().replace('.',',');
+ document.getElementById('summary').innerHTML='<span>Смен: '+shStr+'</span><span>|</span><span>Часов: '+hours+'</span><span>|</span><span>Ночных: '+nights+'</span>';
 }
 
-function daysInMonth(y, m) {
-  return new Date(y, m + 1, 0).getDate();
+function renderGrid(){
+ var y=view.getFullYear(),m=view.getMonth();
+ document.getElementById('monthTitle').textContent=MONTHS[m]+' '+y;
+ grid.innerHTML='';
+ var first=new Date(y,m,1);
+ var offset=(first.getDay()+6)%7;
+ var days=lastDayOf(y,m);
+ var todayK=key(new Date());
+ for(var i=0;i<offset;i++){var e=document.createElement('div');e.className='day empty';grid.appendChild(e);}
+ for(var d=1;d<=days;d++){
+   var dt=new Date(y,m,d),k=key(dt),t=marks[k];
+   var c=document.createElement('div');c.className='day';c.dataset.key=k;
+   if(t==='3')c.classList.add('t3');
+   else if(t==='4')c.classList.add('t4');
+   else if(t==='v')c.classList.add('tv');
+   var num=document.createElement('div');num.className='num';num.textContent=d;
+   if(isHoliday(dt))num.classList.add('holiday');
+   else if(isWeekend(dt))num.classList.add('weekend');
+   c.appendChild(num);
+   if(t==='3'||t==='4'){var lbl=document.createElement('div');lbl.className='lbl';lbl.textContent=t+' чел';c.appendChild(lbl);}
+   if(k===todayK)c.classList.add('today');
+   grid.appendChild(c);
+ }
+ document.getElementById('legend').innerHTML=
+ '<span><span class="sw" style="background:var(--green)"></span>3 чел — 24 ч</span>'+
+ '<span><span class="sw" style="background:var(--blue)"></span>4 чел — 22 ч</span>'+
+ '<span><span class="sw" style="background:var(--red)"></span>отпуск</span>'+
+ '<span><span class="sw" style="background:var(--orange)"></span>праздник</span>';
 }
 
-var chosenDay = null;
-
-function render() {
-  var grid = document.getElementById("grid");
-  grid.innerHTML = "";
-  document.getElementById("monthName").textContent = MONTHS[viewMonth] + " " + viewYear;
-
-  var first = new Date(viewYear, viewMonth, 1);
-  var shift0 = (first.getDay() + 6) % 7;
-  var total = daysInMonth(viewYear, viewMonth);
-  var cells = Math.ceil((shift0 + total) / 7) * 7;
-
-  var row;
-  for (var i = 0; i < cells; i++) {
-    if (i % 7 === 0) { row = document.createElement("tr"); grid.appendChild(row); }
-    var cell = document.createElement("td");
-    var dayNum = i - shift0 + 1;
-    if (dayNum < 1 || dayNum > total) {
-      cell.innerHTML = '<div class="day empty"></div>';
-    } else {
-      var div = document.createElement("div");
-      div.className = "day";
-      var k = key(viewYear, viewMonth, dayNum);
-      var s = shifts[k];
-      var cls = "day";
-      if (s === 4) cls += " shift4";
-      if (s === 3) cls += " shift3";
-      if (viewYear === today.getFullYear() && viewMonth === today.getMonth() && dayNum === today.getDate()) cls += " today";
-      div.className = cls;
-      var info = "";
-      if (s === 4) info = "22 ч";
-      if (s === 3) info = "24 ч";
-      div.innerHTML = '<div class="num">' + dayNum + '</div><div class="info">' + info + '</div>';
-      div.dataset.key = k;
-      div.onclick = (function(kk, ss) {
-        return function() {
-          chosenDay = kk;
-          var menu = document.getElementById("menu");
-          document.getElementById("delBtn").style.display = ss ? "block" : "none";
-          menu.classList.add("open");
-          document.getElementById("overlay").classList.add("open");
-        };
-      })(k, s);
-      cell.appendChild(div);
+function renderStats(){
+ var y=view.getFullYear();
+ var rows=[],th=0,tn=0,tv=0;
+ for(var m=0;m<12;m++){
+  var hours=0,nights=0,vac=0;
+  for(var d=1;d<=lastDayOf(y,m);d++){
+    var k=y+'-'+pad(m+1)+'-'+pad(d),t=marks[k];
+    if(t==='v'){vac++;continue;}
+    if(t==='3'||t==='4'){
+      if(d===lastDayOf(y,m)){var sp=splitStart(t);hours+=sp[0];nights+=sp[1];}
+      else{hours+=shiftHours(t);nights+=shiftNights(t);}
     }
-    row.appendChild(cell);
   }
-  updateTotal();
+  var pm=new Date(y,m-1,1);var pml=lastDayOf(pm.getFullYear(),pm.getMonth());
+  var pk=pm.getFullYear()+'-'+pad(pm.getMonth()+1)+'-'+pad(pml);
+  var pt=marks[pk];
+  if(pt==='3'||pt==='4'){var sn=splitNext(pt);hours+=sn[0];nights+=sn[1];}
+  th+=hours;tn+=nights;tv+=vac;
+  rows.push('<tr><td>'+MONTHS[m]+'</td><td>'+(Math.round(hours/24*100)/100).toString().replace('.',',')+'</td><td>'+hours+'</td><td>'+nights+'</td><td>'+vac+'</td></tr>');
+ }
+ document.getElementById('statsBody').innerHTML=
+ '<table><tr><th>Месяц</th><th>Смен</th><th>Часов</th><th>Ночных</th><th>Отпуск</th></tr>'+rows.join('')+
+ '<tr class="total"><td>Год</td><td>'+(Math.round(th/24*100)/100).toString().replace('.',',')+'</td><td>'+th+'</td><td>'+tn+'</td><td>'+tv+'</td></tr></table>';
 }
 
-function updateTotal() {
-  var sum = 0, count = 0;
-  for (var k in shifts) {
-    var parts = k.split("-");
-    if (Number(parts[0]) === viewYear && Number(parts[1]) === viewMonth) {
-      sum += shifts[k] === 4 ? 22 : 24;
-      count++;
-    }
-  }
-  document.getElementById("total").textContent = "Смен: " + count + " · Часов за месяц: " + sum;
-}
+function renderAll(){renderSummary();renderGrid();if(!document.getElementById('statsWrap').style.display||document.getElementById('statsWrap').style.display==='none'){/*keep*/}else{renderStats();}}
 
-document.getElementById("prev").onclick = function() {
-  viewMonth--;
-  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-  render();
-};
-document.getElementById("next").onclick = function() {
-  viewMonth++;
-  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-  render();
-};
+function openOv(id){document.getElementById(id).classList.add('show');}
+function closeOv(id){document.getElementById(id).classList.remove('show');}
 
-document.querySelectorAll(".menu button[data-type]").forEach(function(b) {
-  b.onclick = function() {
-    shifts[chosenDay] = Number(b.dataset.type);
-    save(); closeMenu(); render();
-  };
+var lpTimer=null,lpFired=false;
+grid.addEventListener('touchstart',function(e){
+ var c=e.target.closest('.day');if(!c||!c.dataset.key)return;
+ lpFired=false;
+ lpTimer=setTimeout(function(){lpFired=true;
+   var t=marks[c.dataset.key];
+   if(t==='3'){marks[c.dataset.key]='4';}
+   else if(t==='4'){marks[c.dataset.key]='3';}
+   else{return;}
+   save();renderAll();
+ },500);
+},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(function(ev){grid.addEventListener(ev,function(){clearTimeout(lpTimer);});});
+grid.addEventListener('click',function(e){
+ if(lpFired){lpFired=false;return;}
+ var c=e.target.closest('.day');if(!c||!c.dataset.key)return;
+ var k=c.dataset.key,t=marks[k];
+ if(t==='v')return;
+ if(!t)marks[k]='3';
+ else if(t==='3')marks[k]='4';
+ else delete marks[k];
+ save();renderAll();
 });
-document.getElementById("delBtn").onclick = function() {
-  delete shifts[chosenDay];
-  save(); closeMenu(); render();
+
+document.getElementById('prevBtn').onclick=function(){view.setMonth(view.getMonth()-1);renderAll();};
+document.getElementById('nextBtn').onclick=function(){view.setMonth(view.getMonth()+1);renderAll();};
+
+document.getElementById('fillBtn').onclick=function(){
+ document.getElementById('fillStart').value=key(view);
+ openOv('fillOverlay');
 };
-document.getElementById("cancelBtn").onclick = closeMenu;
-document.getElementById("overlay").onclick = closeMenu;
+document.getElementById('fillCancel').onclick=function(){closeOv('fillOverlay');};
+document.getElementById('fillApply').onclick=function(){
+ var v=document.getElementById('fillStart').value;
+ if(!v){return;}
+ var parts=v.split('-');var d0=new Date(parseInt(parts[0],10),parseInt(parts[1],10)-1,parseInt(parts[2],10));
+ var step=parseInt(document.getElementById('fillRhythm').value,10);
+ var crew=document.getElementById('fillCrew').value;
+ var count=parseInt(document.getElementById('fillCount').value,10)||1;
+ for(var k in marks){if(marks[k]!=='v')delete marks[k];}
+ for(var i=0;i<count;i++){
+   var dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i*step);
+   marks[key(dt)]=crew;
+ }
+ save();closeOv('fillOverlay');renderAll();
+};
 
-function closeMenu() {
-  document.getElementById("menu").classList.remove("open");
-  document.getElementById("overlay").classList.remove("open");
-}
+document.getElementById('vacBtn').onclick=function(){openOv('vacOverlay');};
+document.getElementById('vacCancel').onclick=function(){closeOv('vacOverlay');};
+document.getElementById('vacRemove').onclick=function(){
+ for(var k in marks){if(marks[k]==='v')delete marks[k];}
+ save();closeOv('vacOverlay');renderAll();
+};
+document.getElementById('vacApply').onclick=function(){
+ var v=document.getElementById('vacStart').value;
+ var n=parseInt(document.getElementById('vacDays').value,10)||0;
+ if(!v||n<1){return;}
+ var p=v.split('-');var d0=new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10));
+ for(var k in marks){if(marks[k]==='v')delete marks[k];}
+ var cur=new Date(d0.getTime()),added=0,guard=0;
+ while(added<n&&guard<1000){
+   if(!isHoliday(cur)){marks[key(cur)]='v';added++;}
+   cur.setDate(cur.getDate()+1);guard++;
+ }
+ save();closeOv('vacOverlay');renderAll();
+};
 
-render();
+document.getElementById('statsBtn').onclick=function(){
+ var w=document.getElementById('statsWrap'),c=document.getElementById('calWrap');
+ if(w.style.display==='none'){renderStats();w.style.display='block';c.style.display='none';this.textContent='Календарь';}
+ else{w.style.display='none';c.style.display='block';this.textContent='Статистика';}
+};
+
+document.getElementById('helpBtn').onclick=function(){openOv('helpOverlay');};
+document.getElementById('helpClose').onclick=function(){closeOv('helpOverlay');};
+
+var themeBtn=document.getElementById('themeBtn');
+function syncTheme(){var dark=document.body.classList.contains('dark');themeBtn.textContent=dark?'Светлая':'Тёмная';try{localStorage.setItem('sc_dark',dark?'1':'0');}catch(e){}}
+try{if(localStorage.getItem('sc_dark')==='1')document.body.classList.add('dark');}catch(e){}
+syncTheme();
+themeBtn.onclick=function(){document.body.classList.toggle('dark');syncTheme();};
+
+renderAll();
+})();
 </script>
 </body>
 </html>
