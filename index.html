@@ -5,418 +5,340 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Календарь смен</title>
 <style>
-:root{
-  --bg:#0e1116; --panel:#161b22; --cell:#1a212b; --cell2:#222b37;
-  --txt:#e8edf4; --muted:#8b98a9; --accent:#1f6fe0; --accent2:#3f86f0;
-  --red:#e74c3c; --redbg:#4a1613; --green:#1f7a33; --greenbg:#153d1f;
-  --orange:#b8860b; --orangebg:#3d2e08; --line:#2a3442;
-}
-body.light{
-  --bg:#f2f4f8; --panel:#ffffff; --cell:#ffffff; --cell2:#e8edf4;
-  --txt:#1c2733; --muted:#64748b; --accent:#1f6fe0; --accent2:#3f86f0;
-  --red:#c0392b; --redbg:#fde3e0; --green:#2e7d32; --greenbg:#e2f3e5;
-  --orange:#a06b00; --orangebg:#fbf0d3; --line:#d7dee8;
-}
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-body{margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;}
-header{display:flex; align-items:center; justify-content:space-between; padding:14px 14px 6px;}
-h1{font-size:22px; margin:0; font-weight:600;}
-.topbtns{display:flex; gap:8px;}
-.tbtn{width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--cell);
-  color:var(--txt); font-size:17px; display:flex; align-items:center; justify-content:center; cursor:pointer;}
-.tbtn.q{color:#e74c3c; font-weight:700;}
-.tbtn.gear{color:#2e9e9b;}
-.tbtn.stat{color:#7bc86c;}
-.nav{display:flex; align-items:center; justify-content:space-between; padding:6px 10px;}
-.nav button{background:var(--cell); color:var(--txt); border:1px solid var(--line); border-radius:10px;
-  width:52px; height:44px; font-size:20px; cursor:pointer;}
-#monthTitle{font-size:20px; font-weight:600;}
-.dow{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; color:var(--muted); font-size:13px; padding:0 8px;}
-#grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; padding:6px 8px 2px;}
-.day{background:var(--cell); border:1px solid var(--line); border-radius:10px; min-height:96px;
-  padding:5px 6px; font-size:11.5px; line-height:1.32; position:relative; cursor:pointer; overflow:hidden;}
-.day.empty{background:transparent; border:none; cursor:default;}
-.day .num{font-size:15px; font-weight:700; margin-bottom:2px;}
-.day.shift{background:var(--accent); border-color:var(--accent); color:#fff;}
-.day.hol{background:var(--redbg); border-color:var(--red);}
-.day.shift.holmark{border:2px solid var(--red);}
-.day.hol .num, .day.hol .hname{color:#ff8a7a;}
-body.light .day.hol .num, body.light .day.hol .hname{color:#c0392b;}
-.day .hname{font-size:10px; color:var(--muted);}
-.day.skip{background:var(--cell2); color:var(--muted);}
-.day.podm{background:var(--greenbg); border-color:var(--green); color:var(--txt);}
-.day.podr{background:var(--orangebg); border-color:var(--orange); color:var(--txt);}
-.day .sum{font-weight:700;}
-.day .small{font-size:10px; opacity:.9;}
-#legend{padding:4px 14px; font-size:11.5px; color:var(--muted); line-height:1.5;}
-#legend b{color:var(--red);}
-#summary{margin:8px 10px 20px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.6;}
-#summary .t{color:var(--accent2); font-weight:600; margin-bottom:4px;}
-#summary .pay{color:var(--accent2); font-weight:700; font-size:17px;}
-#summary .sub{color:var(--muted); font-size:12.5px;}
-.overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-end; justify-content:center; z-index:50;}
-.overlay.show{display:flex;}
-.modal{background:var(--panel); color:var(--txt); width:100%; max-width:520px; border-radius:16px 16px 0 0;
-  padding:16px; max-height:82vh; overflow:auto; border-top:1px solid var(--line);}
-.modal h2{margin:0 0 10px; font-size:18px;}
-.modal h3{font-size:14px; margin:14px 0 6px; color:var(--accent2);}
-.modal p, .modal li{font-size:13.5px; line-height:1.55;}
-.frow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px;}
-.frow label{flex:1;}
-.frow input, .frow select{background:var(--cell); color:var(--txt); border:1px solid var(--line);
-  border-radius:8px; padding:8px; font-size:15px; width:140px;}
-.seg{display:flex; gap:6px;}
-.seg button{flex:1; padding:8px 6px; border-radius:8px; border:1px solid var(--line); background:var(--cell); color:var(--txt); font-size:13px; cursor:pointer;}
-.seg button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
-.mbtn{display:block; width:100%; padding:12px; margin:8px 0; border-radius:10px; border:1px solid var(--line);
-  background:var(--cell2); color:var(--txt); font-size:15px; cursor:pointer; text-align:center;}
-.mbtn.red{background:var(--redbg); border-color:var(--red); color:#ff8a7a;}
-.mbtn.green{background:var(--greenbg); border-color:var(--green);}
-.mbtn.orange{background:var(--orangebg); border-color:var(--orange);}
-.mbtn.close{background:transparent; color:var(--muted);}
-.info{font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:6px;}
-table.tab{width:100%; border-collapse:collapse; font-size:12px; margin-top:8px;}
-table.tab td, table.tab th{border-bottom:1px solid var(--line); padding:4px 4px; text-align:left;}
-table.tab td:nth-child(n+2), table.tab th:nth-child(n+2){text-align:right;}
+:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--accent:#2f81f7;--shift:#1f6feb;--hol:#f85149;--border:#30363d}
+body.light{--bg:#f6f8fa;--card:#ffffff;--text:#1f2328;--muted:#656d76;--accent:#0969da;--shift:#0969da;--hol:#cf222e;--border:#d0d7de}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+h1{font-size:20px;font-weight:600}
+.hbtns{display:flex;gap:8px}
+.hbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:17px;cursor:pointer}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 10px}
+.nbtn{width:52px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+#mtitle{font-size:17px;font-weight:600}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px;color:var(--muted);font-size:12px;text-align:center;margin-bottom:6px}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 8px 8px}
+.day{min-height:54px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding-top:6px;cursor:pointer}
+.day .num{font-size:15px}
+.day.hol{border-color:var(--hol)}
+.day.hol .num{color:var(--hol);font-weight:700}
+.day.shift{background:var(--shift);border-color:var(--shift)}
+.day.shift .num{color:#fff;font-weight:600}
+.day .tag{font-size:9px;margin-top:2px;opacity:.9;color:inherit}
+.day.cov{opacity:.75}
+.day.today{outline:2px solid var(--accent)}
+.day.empty{background:transparent;border:none;cursor:default}
+.legend{display:flex;gap:16px;padding:0 14px;font-size:12px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.card{margin:10px 12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.card h3{font-size:14px;margin-bottom:6px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:14px;gap:10px}
+.row b{white-space:nowrap}
+.pay{color:var(--accent);font-size:16px}
+#err{display:none;margin:10px 14px;padding:10px;border:1px solid var(--hol);border-radius:10px;color:var(--hol);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-start;justify-content:center;z-index:10;padding:16px;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;width:100%;max-width:420px}
+.modal h2{font-size:17px;margin-bottom:8px}
+.modal p{font-size:13px;line-height:1.5;color:var(--text);margin-bottom:8px}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--muted)}
+input,select{width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px}
+input[type=checkbox]{width:auto}
+.btn{width:100%;padding:10px;margin-top:10px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+.btn2{background:var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
 <header>
-  <h1>Календарь смен</h1>
-  <div class="topbtns">
-    <button class="tbtn q" id="btnHelp">?</button>
-    <button class="tbtn" id="btnTheme">☀</button>
-    <button class="tbtn gear" id="btnSettings">⚙</button>
-    <button class="tbtn stat" id="btnStats">📊</button>
-  </div>
+ <h1>Календарь смен</h1>
+ <div class="hbtns">
+  <button class="hbtn" id="bHelp">?</button>
+  <button class="hbtn" id="bTheme">&#9728;</button>
+  <button class="hbtn" id="bSet">&#9881;</button>
+  <button class="hbtn" id="bStat">&#128202;</button>
+ </div>
 </header>
 <div class="nav">
-  <button id="prev">‹</button>
-  <div id="monthTitle"></div>
-  <button id="next">›</button>
+ <button class="nbtn" id="bPrev">&lsaquo;</button>
+ <div id="mtitle"></div>
+ <button class="nbtn" id="bNext">&rsaquo;</button>
 </div>
-<div class="dow"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
+<div class="wd" id="wd"></div>
 <div id="grid"></div>
-<div id="legend"></div>
-<div id="summary"></div>
+<div class="legend">
+ <span><span class="sw" style="background:var(--shift)"></span>смена</span>
+ <span><span class="sw" style="background:var(--hol)"></span>праздничный день</span>
+</div>
+<div id="err"></div>
+<div class="card">
+ <h3>Сводка за месяц</h3>
+ <div id="sum"></div>
+</div>
 
-<div class="overlay" id="ovSet"><div class="modal" id="mSet"></div></div>
-<div class="overlay" id="ovDay"><div class="modal" id="mDay"></div></div>
-<div class="overlay" id="ovHelp"><div class="modal" id="mHelp"></div></div>
-<div class="overlay" id="ovStats"><div class="modal" id="mStats"></div></div>
+<div class="overlay" id="ovHelp"><div class="modal">
+ <h2>Как пользоваться</h2>
+ <p>График строится автоматически: от даты первой смены с заданной периодичностью (например, каждые 4 дня).</p>
+ <p>Нажатие на день добавляет или убирает смену вручную — правка запомнится.</p>
+ <p>Красным отмечены праздничные дни: часы смены, попавшие на праздник, умножаются на коэффициент.</p>
+ <p>Смена начинается в заданный час и переходит на следующий день: часы до полуночи — текущему дню, ночные часы — в конце смены. Переходящая через месяц смена делится по дням.</p>
+ <p>&#9881; — ставка, ночные, праздничные, процент выплаты за первую половину месяца (29-го), бригада, первая смена.</p>
+ <p>&#128202; — сводка по месяцам года. Окончательный расчёт за месяц приходит 14-го числа следующего месяца.</p>
+ <button class="btn btn2" onclick="closeAll()">Закрыть</button>
+</div></div>
+
+<div class="overlay" id="ovSet"><div class="modal">
+ <h2>Настройки</h2>
+ <label>Ставка, &#8381;/час</label><input id="iRate" type="number" min="0">
+ <label>Ночные, % надбавка</label><input id="iNight" type="number" min="0" max="200">
+ <label>Праздничные, &#215;</label><input id="iHol" type="number" min="1" step="0.5">
+ <label>За первую половину месяца, % (выплата 29-го)</label><input id="iHalf" type="number" min="0" max="100">
+ <label>Людей в бригаде</label>
+ <select id="iBrig">
+  <option value="3">3 — смена 24 ч, ночных 8 ч</option>
+  <option value="4">4 — смена 22 ч, ночных 6 ч</option>
+ </select>
+ <label>Начало смены, ч (0–23)</label><input id="iStart" type="number" min="0" max="23">
+ <label>Первая смена</label><input id="iFirst" type="date">
+ <label>Периодичность смен, дней</label><input id="iInt" type="number" min="1" max="31">
+ <label><input type="checkbox" id="iTr" style="margin-right:8px">Перенесённые выходные считать праздничными</label>
+ <button class="btn" onclick="saveSettings()">Сохранить</button>
+ <button class="btn btn2" onclick="resetAll()">Сбросить всё</button>
+ <button class="btn btn2" onclick="closeAll()">Закрыть</button>
+</div></div>
+
+<div class="overlay" id="ovStat"><div class="modal">
+ <h2>Сводка за <span id="statYear"></span> год</h2>
+ <div id="statBody"></div>
+ <button class="btn btn2" onclick="closeAll()">Закрыть</button>
+</div></div>
 
 <script>
-'use strict';
-const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-const PAD=n=>String(n).padStart(2,'0');
-const keyOf=(y,m,d)=>y+'-'+PAD(m+1)+'-'+PAD(d);
-const fmt=n=>Math.round(n).toLocaleString('ru-RU');
-
-/* ---------- Праздники (ст. 112 ТК РФ) и переносы выходных ---------- */
-const FIXED={
- '01-01':'Новогодние каникулы','01-02':'Новогодние каникулы','01-03':'Новогодние каникулы',
- '01-04':'Новогодние каникулы','01-05':'Новогодние каникулы','01-06':'Новогодние каникулы',
- '01-07':'Рождество Христово','01-08':'Новогодние каникулы',
- '02-23':'День защитника Отечества','03-08':'Международный женский день',
- '05-01':'Праздник Весны и Труда','05-09':'День Победы',
- '06-12':'День России','11-04':'День народного единства'
-};
-const TRANSFERS={
- '2026-01-09':'Перенесённый выходной (с 3 января)',
- '2026-12-31':'Перенесённый выходной (с 4 января)',
- '2027-02-22':'Перенесённый выходной (с 20 февраля)',
- '2027-11-05':'Перенесённый выходной (с 2 января)',
- '2027-12-31':'Перенесённый выходной (с 3 января)'
-};
-function holidayInfo(y,m,d){
-  const mm=PAD(m+1), dd=PAD(d), mmdd=mm+'-'+dd;
-  if(FIXED[mmdd]) return {hol:true, name:FIXED[mmdd], tr:false};
-  if(S.transferAsHol && TRANSFERS[y+'-'+mmdd]) return {hol:true, name:TRANSFERS[y+'-'+mmdd], tr:true};
-  return null;
+var LS='smena_cal_v3';
+var MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+var DEF={rate:400,nightPct:25,holidayMult:2,firstHalfPct:50,brigade:3,startHour:12,firstShift:'2026-12-03',interval:4,transferred:false,light:false};
+var TRANSFERRED={'2026-01-09':1,'2026-12-31':1,'2027-02-22':1,'2027-11-05':1,'2027-12-31':1};
+function loadState(){
+ try{
+  var r=localStorage.getItem(LS);
+  if(r){var o=JSON.parse(r);for(var k in DEF){if(o[k]===undefined)o[k]=DEF[k];}return o;}
+ }catch(e){}
+ return JSON.parse(JSON.stringify(DEF));
 }
-
-/* ---------- Настройки ---------- */
-const DEF={firstShift:'2026-12-03', sched:'sut3', people:3, rate:400, nightPct:25,
-  holMult:2, transferAsHol:false, advPct:50, norm:64, theme:'dark', overrides:{}};
-let S;
-try{ S=Object.assign({}, DEF, JSON.parse(localStorage.getItem('smena-cal-v2')||'{}')); }
-catch(e){ S=Object.assign({}, DEF); }
-function save(){ localStorage.setItem('smena-cal-v2', JSON.stringify(S)); }
-
-/* ---------- График ---------- */
-function daysBetween(ka,kb){
-  const a=new Date(ka+'T00:00:00Z'), b=new Date(kb+'T00:00:00Z');
-  return Math.round((b-a)/86400000);
+var S=loadState();
+var overrides={};
+try{overrides=JSON.parse(localStorage.getItem(LS+'_ov')||'{}');}catch(e){overrides={};}
+function save(){
+ try{
+  localStorage.setItem(LS,JSON.stringify(S));
+  localStorage.setItem(LS+'_ov',JSON.stringify(overrides));
+ }catch(e){}
 }
-function onSchedule(k){
-  const f=S.firstShift;
-  if(!f || k<f) return false;
-  const diff=daysBetween(f,k);
-  if(diff<0) return false;
-  return S.sched==='sut3' ? diff%4===0 : (diff%4===0 || diff%4===1);
+function pk(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function pad(n){return String(n).padStart(2,'0');}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function isHol(d){
+ var m=d.getMonth()+1,day=d.getDate();
+ if(m===1&&day<=8)return true;
+ if((m===2&&day===23)||(m===3&&day===8)||(m===5&&(day===1||day===9))||(m===6&&day===12)||(m===11&&day===4))return true;
+ if(S.transferred&&TRANSFERRED[pk(d)])return true;
+ return false;
 }
-
-/* ---------- Расчёт смены по часам ---------- */
-function shiftCalc(y,m,d){
-  const mode4=(S.people===4);
-  const dt=new Date(y,m,d);
-  const nd=new Date(y,m,d+1);
-  const all={h:0,d:0,n:0,hol:0,pay:0};
-  const half={h:0,d:0,n:0,hol:0,pay:0};
-  for(let i=0;i<24;i++){
-    const hour=(9+i)%24;
-    const physDay=(i<15)?dt:nd;
-    const info=holidayInfo(physDay.getFullYear(),physDay.getMonth(),physDay.getDate());
-    const night=(hour>=22||hour<6);
-    if(mode4 && (hour===22||hour===23)) continue; /* часы сна не оплачиваются */
-    const mult=info?S.holMult:1;
-    const val=S.rate*mult*(night?1+S.nightPct/100:1);
-    all.h++; if(night) all.n++; else all.d++;
-    all.pay+=val;
-    if(info) all.hol++;
-    if(i<12){ half.h++; if(night) half.n++; else half.d++; half.pay+=val; if(info) half.hol++; }
-  }
-  const isLast=new Date(y,m+1,0).getDate()===d;
-  if(isLast){
-    const next={h:all.h-half.h, d:all.d-half.d, n:all.n-half.n, hol:all.hol-half.hol, pay:all.pay-half.pay};
-    return {cur:half, next};
-  }
-  return {cur:all, next:{h:0,d:0,n:0,hol:0,pay:0}};
+function autoShift(d){
+ if(!S.firstShift)return false;
+ var p=S.firstShift.split('-');
+ var f=new Date(+p[0],+p[1]-1,+p[2]);
+ if(d<f)return false;
+ var diff=Math.round((d-f)/86400000);
+ return diff%S.interval===0;
 }
-function addB(st,b){ st.h+=b.h; st.d+=b.d; st.n+=b.n; st.hol+=b.hol; st.pay+=b.pay; }
-
-/* ---------- Итоги месяца ---------- */
+function hasShift(d){
+ var k=pk(d);
+ if(overrides[k]!==undefined)return overrides[k];
+ return autoShift(d);
+}
+function shiftInfo(){return S.brigade===4?{len:22,nights:6}:{len:24,nights:8};}
+function shiftPay(d,km){
+ var inf=shiftInfo(),res={};
+ for(var i=0;i<inf.len;i++){
+  var abs=S.startHour+i;
+  var dd=addDays(d,Math.floor(abs/24));
+  var night=i>=inf.len-inf.nights;
+  var hol=isHol(dd);
+  var k=dd.getFullYear()+'-'+dd.getMonth();
+  var r=res[k];
+  if(!r){r=res[k]={h:0,nh:0,hh:0,pay:0};}
+  r.h++;
+  if(night)r.nh++;
+  if(hol)r.hh++;
+  r.pay+=S.rate*(hol?S.holidayMult:1)*(night?1+S.nightPct/100:1);
+ }
+ if(km===undefined)return res;
+ return res[km]||{h:0,nh:0,hh:0,pay:0};
+}
 function monthStats(y,m){
-  const last=new Date(y,m+1,0).getDate();
-  const st={shifts:0,podmeny:0,podrabotki:0,skips:0,h:0,d:0,n:0,hol:0,pay:0,
-            out:null,incoming:null};
-  for(let d=1;d<=last;d++){
-    const k=keyOf(y,m,d); const ov=(S.overrides&&S.overrides[k])||{};
-    const sched=onSchedule(k);
-    if(sched&&ov.skip){st.skips++;continue;}
-    if(sched){ st.shifts++; const c=shiftCalc(y,m,d); addB(st,c.cur); if(d===last) st.out=c.next; }
-    if(ov.podmena&&!sched){ st.podmeny++; const c=shiftCalc(y,m,d); addB(st,c.cur); if(d===last&&!sched) st.out=c.next; }
-    if(ov.podrabotka&&!sched){ st.podrabotki++; const c=shiftCalc(y,m,d); addB(st,c.cur); if(d===last&&!sched) st.out=c.next; }
+ var first=new Date(y,m,1),last=new Date(y,m+1,0);
+ var st={shifts:0,h:0,nh:0,hh:0,pay:0};
+ var km=y+'-'+m;
+ var d=addDays(first,-1);
+ while(d<=last){
+  if(hasShift(d)){
+   if(d.getFullYear()===y&&d.getMonth()===m)st.shifts++;
+   var r=shiftPay(d,km);
+   st.h+=r.h;st.nh+=r.nh;st.hh+=r.hh;st.pay+=r.pay;
   }
-  const py=(m===0)?y-1:y, pm=(m===0)?11:m-1;
-  const lp=new Date(py,pm+1,0).getDate(); const lk=keyOf(py,pm,lp); const lov=(S.overrides&&S.overrides[lk])||{};
-  const prevShift=(onSchedule(lk)&&!lov.skip)||lov.podmena||lov.podrabotka;
-  if(prevShift) st.incoming=shiftCalc(py,pm,lp).next;
-  return st;
+  d=addDays(d,1);
+ }
+ return st;
 }
-function firstDataMonth(){
-  if(!S.firstShift) return null;
-  const p=S.firstShift.split('-').map(Number);
-  return {y:p[0],m:p[1]-1};
+function fmt(n){return Math.round(n).toLocaleString('ru-RU');}
+var view=new Date();
+view=new Date(view.getFullYear(),view.getMonth(),1);
+function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function toggle(d){
+ var k=pk(d);
+ if(overrides[k]!==undefined){delete overrides[k];}
+ else{overrides[k]=!hasShift(d);}
+ save();
+ render();
 }
-
-/* ---------- Рендер календаря ---------- */
-let view=(function(){const n=new Date();return{y:n.getFullYear(),m:n.getMonth()};})();
 function render(){
-  document.body.classList.toggle('light',S.theme==='light');
-  document.getElementById('monthTitle').textContent=MONTHS[view.m]+' '+view.y;
-  const grid=document.getElementById('grid'); grid.innerHTML='';
-  const first=new Date(view.y,view.m,1);
-  let start=(first.getDay()+6)%7;
-  for(let i=0;i<start;i++){const e=document.createElement('div');e.className='day empty';grid.appendChild(e);}
-  const last=new Date(view.y,view.m+1,0).getDate();
-  const st=monthStats(view.y,view.m);
-  for(let d=1;d<=last;d++){
-    const k=keyOf(view.y,view.m,d); const ov=(S.overrides&&S.overrides[k])||{};
-    const hol=holidayInfo(view.y,view.m,d);
-    const cell=document.createElement('div'); cell.className='day'; cell.dataset.k=k;
-    let cls='';
-    if(ov.skip&&onSchedule(k)) cls='skip';
-    else if(ov.podmena) cls='podm';
-    else if(ov.podrabotka) cls='podr';
-    else if(onSchedule(k)) cls='shift';
-    if(cls) cell.classList.add(cls);
-    if(hol) cell.classList.add('hol');
-    if(hol&&(cls==='shift'||cls==='podm'||cls==='podr')) cell.classList.add('holmark');
-    let html='<div class="num">'+d+'</div>';
-    if(hol) html+='<div class="hname">'+(hol.tr?'перенос':hol.name)+'</div>';
-    if(cls==='shift'||cls==='podm'||cls==='podr'){
-      const c=shiftCalc(view.y,view.m,d);
-      const total=c.cur.pay+c.next.pay;
-      const label=cls==='shift'?'Смена':(cls==='podm'?'Подмена':'Подработка');
-      html+='<div>'+label+'</div><div>'+S.people+' чел</div><div class="sum">'+fmt(total)+' ₽</div>';
-      if(c.next.h>0) html+='<div class="small">→ '+MONTHS[(view.m+1)%12].toLowerCase()+': '+c.next.h+' ч</div>';
-    } else if(cls==='skip'){
-      html+='<div class="small">Пропуск смены</div>';
-    } else if(cls===''){
-      if(d===1&&st.incoming){
-        html+='<div>Переход с '+PAD(new Date(view.y,view.m,0).getDate())+'.'+PAD(((view.m===0)?12:view.m))+'</div>';
-        html+='<div class="sum">'+fmt(st.incoming.pay)+' ₽</div>';
-        html+='<div class="small">'+st.incoming.h+' ч · праздничных '+st.incoming.hol+' ч</div>';
-      }
-    }
-    cell.innerHTML=html;
-    cell.addEventListener('click',()=>openDay(k));
-    grid.appendChild(cell);
-  }
-  renderSummary(st);
+ document.getElementById('mtitle').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
+ var wd=document.getElementById('wd');
+ wd.innerHTML='';
+ for(var i=0;i<7;i++){var c=document.createElement('div');c.textContent=WD[i];wd.appendChild(c);}
+ var grid=document.getElementById('grid');
+ grid.innerHTML='';
+ var y=view.getFullYear(),m=view.getMonth();
+ var firstDow=(new Date(y,m,1).getDay()+6)%7;
+ var last=new Date(y,m+1,0).getDate();
+ var today=new Date();
+ var inf=shiftInfo();
+ var spill=Math.max(0,inf.len-(24-S.startHour));
+ for(var e=0;e<firstDow;e++){
+  var el=document.createElement('div');
+  el.className='day empty';
+  grid.appendChild(el);
+ }
+ for(var day=1;day<=last;day++){
+  var d=new Date(y,m,day);
+  var cell=document.createElement('div');
+  cell.className='day';
+  var isShift=hasShift(d);
+  var covered=!isShift&&spill>0&&hasShift(addDays(d,-1));
+  if(isHol(d))cell.className+=' hol';
+  if(isShift)cell.className+=' shift';
+  if(covered)cell.className+=' cov';
+  if(sameDay(d,today))cell.className+=' today';
+  var num=document.createElement('div');
+  num.className='num';
+  num.textContent=day;
+  cell.appendChild(num);
+  var tag=document.createElement('div');
+  tag.className='tag';
+  if(isShift)tag.textContent=inf.len+' ч';
+  else if(covered)tag.textContent=spill+' ч';
+  cell.appendChild(tag);
+  cell.onclick=(function(dd){return function(){toggle(dd);};})(d);
+  grid.appendChild(cell);
+ }
+ renderSummary();
 }
-
-/* ---------- Сводка ---------- */
-function renderSummary(st){
-  const el=document.getElementById('summary');
-  let html='<div class="t">Итого за месяц</div>';
-  html+='<div>Смен: '+st.shifts+' · подмен: '+st.podmeny+' · подработок: '+st.podrabotki+(st.skips?' · пропусков: '+st.skips:'')+'</div>';
-  html+='<div>Рабочих часов: <b>'+st.h+'</b> (дневных '+st.d+', ночных '+st.n+')</div>';
-  html+='<div>Праздничных: '+st.hol+' ч</div>';
-  html+='<div>Переработка: '+(st.h-S.norm)+' ч · Ночные: '+st.n+' ч</div>';
-  html+='<div>К выплате: <span class="pay">'+fmt(st.pay)+' ₽</span></div>';
-  if(st.incoming) html+='<div class="sub">Включена переходящая смена из прошлого месяца: '+st.incoming.h+' ч ('+fmt(st.incoming.pay)+' ₽)</div>';
-  if(st.out) html+='<div class="sub">Из смены в конце месяца '+st.out.h+' ч ('+fmt(st.out.pay)+' ₽) уйдут в '+MONTHS[(view.m+1)%12].toLowerCase().replace(/^./,c=>c.toUpperCase())+'</div>';
-  /* выплаты */
-  const adv=Math.round(st.pay*S.advPct/100);
-  const rest=st.pay-adv;
-  const d29=new Date(view.y,view.m,29);
-  const nx=new Date(view.y,view.m+1,14);
-  html+='<div class="t" style="margin-top:10px">Выплаты</div>';
-  if(d29.getDate()===29){
-    html+='<div>За первую половину месяца (29.'+PAD(view.m+1)+'.'+view.y+'): <b>'+fmt(adv)+' ₽</b></div>';
-    html+='<div>Окончательный расчёт (14.'+PAD(nx.getMonth()+1)+'.'+nx.getFullYear()+'): <b>'+fmt(rest)+' ₽</b></div>';
-  }
-  el.innerHTML=html;
-  document.getElementById('legend').innerHTML='Красным отмечены праздничные дни — часы в них ×'+S.holMult+(S.transferAsHol?', перенесённые выходные тоже ×'+S.holMult:'')+'. Тап по дню — управление сменами.';
+function renderSummary(){
+ var y=view.getFullYear(),m=view.getMonth();
+ var st=monthStats(y,m);
+ var fh=Math.round(st.pay*S.firstHalfPct/100);
+ var fin=Math.round(st.pay)-fh;
+ var inf=shiftInfo();
+ var mm=pad(m+1),yy=y;
+ var ny=y,nm=m+1;
+ if(nm>11){nm=0;ny++;}
+ var html='';
+ html+='<div class="row"><span>Смен в месяце</span><b>'+st.shifts+'</b></div>';
+ html+='<div class="row"><span>Часов</span><b>'+st.h+' ч</b></div>';
+ html+='<div class="row"><span>Ночных часов</span><b>'+st.nh+' ч</b></div>';
+ html+='<div class="row"><span>Праздничных часов</span><b>'+st.hh+' ч</b></div>';
+ html+='<div class="row"><span>Смена</span><b>'+inf.len+' ч ('+inf.nights+' ночных)</b></div>';
+ html+='<div class="row"><span>Начислено за месяц</span><b class="pay">'+fmt(st.pay)+' &#8381;</b></div>';
+ html+='<div class="row"><span>За первую половину месяца (29.'+mm+'.'+yy+')</span><b>'+fmt(fh)+' &#8381;</b></div>';
+ html+='<div class="row"><span>Окончательный расчёт (14.'+pad(nm+1)+'.'+ny+')</span><b>'+fmt(fin)+' &#8381;</b></div>';
+ document.getElementById('sum').innerHTML=html;
 }
-
-/* ---------- Меню дня ---------- */
-function openDay(k){
-  const [y,m,d]=k.split('-').map(Number);
-  const ov=(S.overrides&&S.overrides[k])||{};
-  const sched=onSchedule(k);
-  const hol=holidayInfo(y,m,d);
-  const m=document.getElementById('mDay');
-  let html='<h2>'+d+' '+MONTHS[m].toLowerCase()+' '+y+'</h2>';
-  if(hol) html+='<p style="color:#ff8a7a">'+hol.name+' — праздничные часы ×'+S.holMult+'</p>';
-  if(sched&&!ov.skip){
-    const c=shiftCalc(y,m,d);
-    html+='<div class="info">Смена по графику. Часы: всего '+(c.cur.h+c.next.h)+', дневных '+(c.cur.d+c.next.d)+', ночных '+(c.cur.n+c.next.n)+', праздничных '+(c.cur.hol+c.next.hol)+'.<br>В этот месяц: '+c.cur.h+' ч ('+fmt(c.cur.pay)+' ₽)'+(c.next.h?', в следующий: '+c.next.h+' ч ('+fmt(c.next.pay)+' ₽)':'')+'.</div>';
-    html+='<button class="mbtn red" onclick="dayAct(\''+k+'\',\'skip\')">Пропустить смену (невыход)</button>';
-  } else if(ov.skip){
-    html+='<div class="info">Смена отмечена как пропуск.</div>';
-    html+='<button class="mbtn" onclick="dayAct(\''+k+'\',\'clear\')">Вернуть смену</button>';
-  } else {
-    if(!ov.podmena) html+='<button class="mbtn green" onclick="dayAct(\''+k+'\',\'podmena\')">Записать подмену</button>';
-    if(!ov.podrabotka) html+='<button class="mbtn orange" onclick="dayAct(\''+k+'\',\'podrabotka\')">Добавить подработку</button>';
-    if(ov.podmena||ov.podrabotka) html+='<button class="mbtn" onclick="dayAct(\''+k+'\',\'clear\')">Удалить отметку</button>';
-    html+='<div class="info">В этот день по графику смены нет. Подмена и подработка считаются как полная смена ('+(S.people===4?'22 ч, сон 22:00–24:00 не оплачивается':'24 ч')+').</div>';
-  }
-  html+='<button class="mbtn close" onclick="closeModals()">Закрыть</button>';
-  m.innerHTML=html;
-  document.getElementById('ovDay').classList.add('show');
+function openOv(id){document.getElementById(id).classList.add('open');}
+function closeAll(){
+ var ovs=document.querySelectorAll('.overlay');
+ for(var i=0;i<ovs.length;i++)ovs[i].classList.remove('open');
 }
-window.dayAct=function(k,act){
-  if(act==='clear') delete S.overrides[k];
-  else S.overrides[k]=S.overrides[k]||{}, S.overrides[k][act]=true;
-  save(); closeModals(); render();
-};
-
-/* ---------- Настройки ---------- */
 function openSettings(){
-  const m=document.getElementById('mSet');
-  m.innerHTML='<h2>Настройки</h2>'
-  +'<div class="frow"><label>Первая смена</label><input type="date" id="sFirst" value="'+S.firstShift+'"></div>'
-  +'<div class="frow"><label>График</label><div class="seg"><button id="gSut" class="'+(S.sched==='sut3'?'on':'')+'">Сутки через трое</button><button id="gTwo" class="'+(S.sched==='2x2'?'on':'')+'">2 через 2</button></div></div>'
-  +'<div class="frow"><label>Людей в смене</label><div class="seg"><button id="p3" class="'+(S.people===3?'on':'')+'">3 чел (24 ч)</button><button id="p4" class="'+(S.people===4?'on':'')+'">4 чел (22 ч)</button></div></div>'
-  +'<div class="frow"><label>Ставка за час, ₽</label><input type="number" id="sRate" value="'+S.rate+'"></div>'
-  +'<div class="frow"><label>Ночные, %</label><input type="number" id="sNight" value="'+S.nightPct+'"></div>'
-  +'<div class="frow"><label>Праздничные, ×</label><input type="number" id="sHol" step="0.5" value="'+S.holMult+'"></div>'
-  +'<div class="frow"><label>Перенесённые выходные считать праздничными (×2)</label><input type="checkbox" id="sTr" '+(S.transferAsHol?'checked':'')+' style="width:22px;height:22px"></div>'
-  +'<div class="frow"><label>За первую половину месяца, %</label><input type="number" id="sAdv" value="'+S.advPct+'"></div>'
-  +'<div class="frow"><label>Норма часов в месяц</label><input type="number" id="sNorm" value="'+S.norm+'"></div>'
-  +'<div class="info">Праздничные дни всегда ×'+S.holMult; перенесённые выходные (например, 31 декабря) — только если включён флажок выше.
-  Ночные считаются с 22:00 до 6:00. При 4 людях часы сна 22:00–24:00 не оплачиваются. Праздничные дни — красные на календаре, часы в них ×'+S.holMult+' (сверх того начисляются ночные).</div>'
-  +'<button class="mbtn" onclick="saveSettings()">Сохранить</button>'
-  +'<button class="mbtn close" onclick="closeModals()">Закрыть</button>';
-  document.getElementById('gSut').onclick=()=>{S.sched='sut3';save();openSettings();};
-  document.getElementById('gTwo').onclick=()=>{S.sched='2x2';save();openSettings();};
-  document.getElementById('p3').onclick=()=>{S.people=3;save();openSettings();};
-  document.getElementById('p4').onclick=()=>{S.people=4;save();openSettings();};
-  document.getElementById('ovSet').classList.add('show');
+ document.getElementById('iRate').value=S.rate;
+ document.getElementById('iNight').value=S.nightPct;
+ document.getElementById('iHol').value=S.holidayMult;
+ document.getElementById('iHalf').value=S.firstHalfPct;
+ document.getElementById('iBrig').value=String(S.brigade);
+ document.getElementById('iStart').value=S.startHour;
+ document.getElementById('iFirst').value=S.firstShift;
+ document.getElementById('iInt').value=S.interval;
+ document.getElementById('iTr').checked=!!S.transferred;
+ openOv('ovSet');
 }
-window.saveSettings=function(){
-  S.firstShift=document.getElementById('sFirst').value||S.firstShift;
-  S.rate=+document.getElementById('sRate').value||400;
-  S.nightPct=+document.getElementById('sNight').value||0;
-  S.holMult=+document.getElementById('sHol').value||2;
-  S.transferAsHol=document.getElementById('sTr').checked;
-  S.advPct=+document.getElementById('sAdv').value||0;
-  S.norm=+document.getElementById('sNorm').value||0;
-  save(); closeModals(); render();
+function num(id,def){
+ var v=parseFloat(document.getElementById(id).value);
+ return isNaN(v)?def:v;
+}
+function saveSettings(){
+ S.rate=Math.max(0,num('iRate',S.rate));
+ S.nightPct=Math.min(200,Math.max(0,num('iNight',S.nightPct)));
+ S.holidayMult=Math.max(1,num('iHol',S.holidayMult));
+ S.firstHalfPct=Math.min(100,Math.max(0,num('iHalf',S.firstHalfPct)));
+ S.brigade=parseInt(document.getElementById('iBrig').value,10)||3;
+ var st=parseInt(document.getElementById('iStart').value,10);
+ S.startHour=isNaN(st)?S.startHour:Math.min(23,Math.max(0,st));
+ var fs=document.getElementById('iFirst').value;
+ S.firstShift=fs||S.firstShift;
+ var iv=parseInt(document.getElementById('iInt').value,10);
+ S.interval=isNaN(iv)?S.interval:Math.max(1,Math.min(31,iv));
+ S.transferred=document.getElementById('iTr').checked;
+ save();
+ closeAll();
+ render();
+}
+function resetAll(){
+ try{localStorage.removeItem(LS);localStorage.removeItem(LS+'_ov');}catch(e){}
+ location.reload();
+}
+function renderStats(){
+ var y=view.getFullYear();
+ document.getElementById('statYear').textContent=y;
+ var rows='<table><tr><th>Месяц</th><th>Часы</th><th>Ночные</th><th>Празд.</th><th>Сумма, &#8381;</th></tr>';
+ var th=0;
+ for(var m=0;m<12;m++){
+  var st=monthStats(y,m);
+  th+=st.pay;
+  rows+='<tr><td>'+MONTHS[m]+'</td><td>'+st.h+'</td><td>'+st.nh+'</td><td>'+st.hh+'</td><td>'+fmt(st.pay)+'</td></tr>';
+ }
+ rows+='<tr><td><b>Итого</b></td><td></td><td></td><td></td><td><b>'+fmt(th)+'</b></td></tr></table>';
+ document.getElementById('statBody').innerHTML=rows;
+ openOv('ovStat');
+}
+function applyLight(){document.body.classList.toggle('light',!!S.light);}
+document.getElementById('bPrev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);render();};
+document.getElementById('bNext').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);render();};
+document.getElementById('bHelp').onclick=function(){openOv('ovHelp');};
+document.getElementById('bSet').onclick=function(){openSettings();};
+document.getElementById('bStat').onclick=function(){renderStats();};
+document.getElementById('bTheme').onclick=function(){S.light=!S.light;save();applyLight();};
+document.getElementById('ovHelp').onclick=function(e){if(e.target===this)closeAll();};
+document.getElementById('ovSet').onclick=function(e){if(e.target===this)closeAll();};
+window.onerror=function(msg){
+ var el=document.getElementById('err');
+ if(el){el.textContent='Ошибка скрипта: '+msg;el.style.display='block';}
+ return false;
 };
-
-/* ---------- Инструкция ---------- */
-function openHelp(){
-  document.getElementById('mHelp').innerHTML='<h2>Как пользоваться</h2>'
-  +'<h3>График</h3><p>В ⚙ настройках задайте дату первой смены и график: «Сутки через трое» (смена раз в 4 дня) или «2 через 2». Выберите, сколько людей в смене: при 3 людях смена 24 ч (8 ночных), при 4 — 22 ч, из них часы сна 22:00–24:00 не оплачиваются.</p>'
-  +'<h3>Управление сменами</h3><p>Тап по любому дню: можно записать подмену или подработку (полная смена), пропустить смену по графику или вернуть её обратно.</p>'
-  +'<h3>Праздничные дни</h3><p>Праздничные дни (1–8 января, 23 февраля, 8 марта, 1 и 9 мая, 12 июня, 4 ноября) и перенесённые выходные выделены красным. Часы смены, попавшие на праздничный день, оплачиваются в двойном размере (множитель меняется в настройках). Если смена начинается 31-го и заканчивается 1-го, праздничными считаются и часы 1 января — они пойдут в январскую половину смены.</p>'
-  +'<h3>Переходящая смена</h3><p>Смена, начавшаяся в последний день месяца, делится по часам: первые 12 часов — этому месяцу, остальные 12 — следующему. На 1-м числе следующего месяца появится клетка «Переход».</p>'
-  +'<h3>Выплаты</h3><p>29-го числа — за первую половину месяца (процент настраивается), 14-го числа следующего месяца — окончательный расчёт.</p>'
-  +'<h3>Ночные и переработка</h3><p>Ночные — с 22:00 до 6:00, доплата в % (настройки). Переработка = рабочие часы минус норма (задаётся в настройках).</p>'
-  +'<button class="mbtn close" onclick="closeModals()">Закрыть</button>';
-  document.getElementById('ovHelp').classList.add('show');
-}
-
-/* ---------- Статистика и экспорт ---------- */
-function openStats(){
-  const m=document.getElementById('mStats');
-  const fm=firstDataMonth();
-  let rows='';
-  if(fm){
-    let y=fm.y, mo=fm.m; let guard=0;
-    while((y<view.y||(y===view.y&&mo<=view.m))&&guard<120){
-      const st=monthStats(y,mo);
-      if(st.h>0) rows+='<tr><td>'+MONTHS[mo].slice(0,3)+' '+y+'</td><td>'+st.h+'</td><td>'+st.n+'</td><td>'+st.hol+'</td><td>'+fmt(st.pay)+'</td></tr>';
-      mo++; if(mo>11){mo=0;y++;} guard++;
-    }
-  }
-  m.innerHTML='<h2>Статистика</h2>'
-  +(rows?'<table class="tab"><tr><th>Месяц</th><th>Часы</th><th>Ночные</th><th>Праздн.</th><th>Начислено</th></tr>'+rows+'</table>':'<p>Смен пока нет — задайте первую смену в настройках.</p>')
-  +'<button class="mbtn" onclick="exportCSV()">Скачать табель за '+MONTHS[view.m].toLowerCase()+' (CSV)</button>'
-  +'<button class="mbtn close" onclick="closeModals()">Закрыть</button>';
-  document.getElementById('ovStats').classList.add('show');
-}
-window.exportCSV=function(){
-  let csv='\ufeffДата;Событие;Часов;Дневных;Ночных;Праздничных;Начислено\r\n';
-  const last=new Date(view.y,view.m+1,0).getDate();
-  for(let d=1;d<=last;d++){
-    const k=keyOf(view.y,view.m,d); const ov=(S.overrides&&S.overrides[k])||{};
-    const dd=PAD(d)+'.'+PAD(view.m+1)+'.'+view.y;
-    const hol=holidayInfo(view.y,view.m,d);
-    if(ov.skip&&onSchedule(k)){ csv+=dd+';Пропуск смены;0;0;0;0;0\r\n'; continue; }
-    if(onSchedule(k)){ csv+=row(dd,'Смена'+(hol?' ('+hol.name+')':''),shiftCalc(view.y,view.m,d)); }
-    if(ov.podmena){ csv+=row(dd,'Подмена'+(hol?' ('+hol.name+')':''),shiftCalc(view.y,view.m,d)); }
-    if(ov.podrabotka){ csv+=row(dd,'Подработка'+(hol?' ('+hol.name+')':''),shiftCalc(view.y,view.m,d)); }
-  }
-  if(view.m===0){
-    const py=view.y-1; const lp=new Date(py,11,0).getDate(); const lk=keyOf(py,11,lp);
-    const lov=(S.overrides&&S.overrides[lk])||{};
-    if((onSchedule(lk)&&!lov.skip)||lov.podmena||lov.podrabotka){
-      const c=shiftCalc(py,11,lp).next;
-      csv+='01.01.'+view.y+';Переход со ' + lp + '.12;'+c.h+';'+c.d+';'+c.n+';'+c.hol+';'+Math.round(c.pay)+'\r\n';
-    }
-  }
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='tabel_'+view.y+'-'+PAD(view.m+1)+'.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-};
-function row(dd,label,c){ return dd+';'+label+';'+(c.cur.h+c.next.h)+';'+(c.cur.d+c.next.d)+';'+(c.cur.n+c.next.n)+';'+(c.cur.hol+c.next.hol)+';'+Math.round(c.cur.pay+c.next.pay)+'\r\n'; }
-
-/* ---------- Служебное ---------- */
-function closeModals(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show')); }
-document.getElementById('btnSettings').onclick=openSettings;
-document.getElementById('btnHelp').onclick=openHelp;
-document.getElementById('btnStats').onclick=openStats;
-document.getElementById('btnTheme').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';save();render();};
-document.getElementById('prev').onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--;}render();};
-document.getElementById('next').onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++;}render();};
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModals();}));
+applyLight();
 render();
 </script>
 </body>
